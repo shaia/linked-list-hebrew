@@ -1,0 +1,80 @@
+---
+/**
+ * Interactive C# Jupyter Notebook lab card: opens the course's .NET Interactive notebook
+ * in GitHub Codespaces (in the browser, with Polyglot Notebooks preinstalled), MyBinder,
+ * or directly from GitHub / local download.
+ */
+import { BINDER_URL, CODESPACES_URL, NOTEBOOK_FILE } from '~/lib/lab';
+import { url } from '~/lib/url';
+
+interface Props {
+  /** Which section of the notebook to focus on (e.g. "חלק ד׳: קוד ומימוש") */
+  section?: string;
+  /** Short description of what the student should try in the notebook */
+  prompt?: string;
+}
+
+const {
+  section = 'מחברת C# האינטראקטיבית',
+  prompt = 'הריצו את קוד ה-C# החי ישירות בדפדפן, שנו ערכים, ונסו לממש את התרגילים בעצמכם. ב-GitHub Codespaces סביבת .NET ו-Polyglot Notebooks כבר מותקנות מראש.',
+} = Astro.props;
+---
+
+<aside class="lab-card" data-lab={NOTEBOOK_FILE}>
+  <p class="kicker">מעבדת C# · Jupyter Notebook</p>
+  <p class="lab-title">{section}</p>
+  <p class="lab-body">{prompt}</p>
+  <div class="lab-actions">
+    <a class="btn primary" href={CODESPACES_URL} target="_blank" rel="noopener">
+      פתחו ב-GitHub Codespaces
+    </a>
+    <a class="btn" href={BINDER_URL} target="_blank" rel="noopener">
+      פתחו ב-Binder
+    </a>
+    <a class="btn" href={url(`notebooks/${NOTEBOOK_FILE}`)} download={NOTEBOOK_FILE}>
+      הורידו קובץ .ipynb
+    </a>
+  </div>
+  <p class="lab-hint">
+    ב-Codespaces המחברת <code>{NOTEBOOK_FILE}</code> נפתחת אוטומטית בדפדפן עם קרנל <code>.NET (C#)</code> מוכן להרצה.
+  </p>
+</aside>
+
+<style>
+  .lab-card {
+    margin: 1.6em 0;
+    padding: 18px 22px;
+    border: 1px solid var(--rule);
+    border-inline-start: 4px solid var(--accent);
+    border-radius: 12px;
+    background: var(--paper-2);
+    font-family: var(--font-ui);
+    font-size: 0.95rem;
+  }
+  .lab-card .kicker {
+    margin: 0;
+  }
+  .lab-title {
+    margin: 3px 0 6px;
+    font-family: var(--font-serif);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .lab-body {
+    margin: 0 0 12px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+  .lab-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .lab-hint {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-3);
+  }
+</style>

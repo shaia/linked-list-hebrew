@@ -1,0 +1,53 @@
+- id: doubly-linked-list
+  term: רשימה דו-כיוונית
+  en: Doubly Linked List
+  definition: 'רשימה מקושרת שבה כל צומת מחזיק שתי הפניות — `Next` לצומת הבא ו-`Prev` לצומת הקודם — מה שמאפשר תנועה והסרה לשני הכיוונים ב-$O(1)$ בהינתן הפניה לצומת.'
+  lesson: '1.2'
+
+- id: lru-cache
+  term: מטמון LRU
+  en: LRU Cache
+  definition: 'מבנה נתונים המשלב רשימה דו-כיוונית עם טבלת גיבוב (`Dictionary`) כדי לגשת לפריטים, לקדם אותם לראש ולהסיר את הפריט שלא היה בשימוש הכי הרבה זמן — הכול ב-$O(1)$.'
+  lesson: '1.2'
+
+- id: chaining
+  term: שרשור בטבלת גיבוב
+  en: Hash Chaining
+  definition: 'שיטה לטיפול בהתנגשויות בטבלת גיבוב (HashMap) שבה כל תא (bucket) מחזיק רשימה מקושרת של זוגות מפתח-ערך.'
+  lesson: '1.2'
+
+- id: api
+  term: ממשק (API)
+  en: Application Programming Interface
+  definition: 'אוסף הפעולות, התכונות והחתימות שמחלקה חושפת למשתמשים מבחוץ, תוך הסתרת פרטי המימוש הפנימיים כמו `Node<T>`.'
+  lesson: '1.3'
+
+- id: encapsulation
+  term: כימוס
+  en: Encapsulation
+  definition: 'הסתרת פרטי המימוש הפנימיים (כמו מחלקת `Node<T>`) כדי שמשתמשים חיצוניים לא יוכלו לשבור את המצביעים או ליצור מעגלים בשוגג.'
+  lesson: '1.3'
+
+- id: traversal
+  term: מעבר על רשימה
+  en: Traversal
+  definition: 'סריקה סדרתית של צמתי הרשימה החל מ-`Head` דרך הפניות `Next` עד הגעה ל-`null`, בסיבוכיות זמן $O(n)$.'
+  lesson: '1.4'
+
+- id: in-place
+  term: במקום
+  en: In-Place
+  definition: 'אלגוריתם המשנה את מבנה הנתונים הקיים באמצעות זיכרון עזר קבוע $O(1)$, בלי להקצות מבנה נתונים חדש בגודל $O(n)$.'
+  lesson: '1.5'
+
+- id: slow-fast
+  term: מצביע איטי ומהיר
+  en: Slow / Fast Pointers
+  definition: 'טכניקה של שני מצביעים שמתקדמים בקצב שונה (`slow` צעד אחד ו-`fast` שני צעדים) למציאת אמצע הרשימה או לזיהוי מעגל בזמן $O(n)$ וזיכרון $O(1)$.'
+  lesson: '1.5'
+
+- id: floyd-cycle
+  term: אלגוריתם פלויד לזיהוי מעגל
+  en: Floyd's Cycle Detection
+  definition: 'אלגוריתם הצב והארנב לזיהוי מעגל ברשימה מקושרת — אם קיים מעגל, המצביע המהיר ישיג בהכרח את המצביע האיטי בתוך $O(n)$ צעדים ובזיכרון $O(1)$.'
+  lesson: '1.5'

@@ -1,0 +1,250 @@
+---
+id: '1.4'
+chapter: 1
+order: 4
+title: 'מימוש ב-C#: בנייה, מעבר, הוספה ומחיקה'
+subtitle: צומת גנרי, פונקציות עזר בטוחות ממעגלים, PushFront, Append ו-RemoveFirst עם כל מקרי הקצה
+minutes: 35
+objectives:
+  - id: OBJ-1.4-1
+    text: לממש צומת גנרי ופונקציות עזר לבניית רשימה, מעבר עליה והדפסה בטוחה מפני מעגלים
+  - id: OBJ-1.4-2
+    text: לממש הוספה בראש (PushFront) והוספה בזנב (Append) ולהבחין במקרה הקצה של רשימה ריקה
+  - id: OBJ-1.4-3
+    text: לממש מחיקת מופע ראשון (RemoveFirst) תוך טיפול נכון בראש הרשימה, באמצע ובערך שלא קיים
+prerequisites: ['1.1', '1.3']
+videos: []
+figures: [fig-1-4a]
+---
+
+import LinkedListLab from '~/sims/LinkedListLab.astro';
+
+<Spread
+  fig="fig-1-4a"
+  n="1.4א"
+  caption="מגרש משחקים חי לפעולות `PushFront`, `Append` ו-`RemoveFirst`: הקלידו ערך ונסו למחוק את הראש, איבר אמצעי, וערך שלא קיים (`999`)."
+  figure={LinkedListLab}
+  figureProps={{ mode: 'ops', initial: [1, 2, 3, 4], hasTail: false, showTabs: false }}
+>
+
+<Hook title="מתרשים לקוד C# אמיתי ונקי">
+
+עכשיו הופכים את התרשימים לקוד C# גנרי עם `#nullable enable`, כך שהמהדר יעזור לנו לתפוס כל `null` ששכחנו לבדוק. כל קטעי הקוד כאן זהים לקוד החי ב-<Term id="linked-list">מחברת ה-Jupyter</Term> שאפשר להריץ מיד ב-Codespaces.
+
+</Hook>
+
+<Predict
+  id="pred-1-4"
+  prompt="בפונקציה סטטית `static Node<T>? RemoveFirst<T>(Node<T>? head, T value)` — למה הפונקציה חייבת **להחזיר** `Node<T>?` ולא יכולה להיות `void`?"
+  choices={[
+    'כי ב-C# פונקציות גנריות לא יכולות להיות void.',
+    'כי אם הערך למחיקה נמצא ב-head, הראש של הרשימה משתנה ל-head.Next, והקורא חייב לקבל את ההפניה החדשה.',
+    'כי היא מחזירה את הערך שנמחק, לא את ראש הרשימה.',
+    'אין צורך — שינוי `head = head.Next` בתוך הפונקציה מעדכן אוטומטית את המשתנה אצל הקורא.',
+  ]}
+  answer={1}
+>
+
+בדקו באיור 1.4א: הקלידו `1` ולחצו `RemoveFirst`, וראו איך מצביע `head` זז לצומת `2`.
+
+</Predict>
+
+<Explore title="צומת גנרי ופונקציות עזר">
+
+<Step fig="fig-1-4a" set={{ mode: 'ops', values: [1, 2, 3, 4], hasTail: false }}>
+
+### 1) טיפוס הצומת `Node<T>`
+
+נשתמש בצומת גנרי (`T`) עם nullable reference types (`#nullable enable`):
+
+```csharp
+#nullable enable
+using System;
+using System.Collections.Generic;
+
+public sealed class Node<T>
+{
+    public T Value { get; set; }
+    public Node<T>? Next { get; set; }
+
+    public Node(T value, Node<T>? next = null)
+    {
+        Value = value;
+        Next = next;
+    }
+
+    public override string ToString() => Value?.ToString() ?? "null";
+}
+```
+
+</Step>
+
+<Step fig="fig-1-4a" set={{ mode: 'ops', values: [1, 2, 3, 4, 5], hasTail: true }}>
+
+### 2) בנייה, <Term id="traversal">מעבר</Term> והדפסה בטוחה מפני מעגלים
+
+ב-`BuildList` שומרים `tail` מקומי כדי לבנות רשימה של $n$ איברים בזמן $O(n)$ (ולא $O(n^2)$).
+ב-`ListToArrowString` משתמשים ב-`RuntimeHelpers.GetHashCode(cur)` כדי לזהות אם מישהו יצר מעגל ולמנוע לולאה אינסופית!
+
+```csharp
+using System.Runtime.CompilerServices;
+using System.Text;
+
+static Node<T>? BuildList<T>(IEnumerable<T> values)
+{
+    Node<T>? head = null, tail = null;
+    foreach (var v in values)
+    {
+        var n = new Node<T>(v);
+        if (head is null) { head = n; tail = n; }
+        else { tail!.Next = n; tail = n; }
+    }
+    return head;
+}
+
+static IEnumerable<T> ToEnumerable<T>(Node<T>? head)
+{
+    for (var cur = head; cur is not null; cur = cur.Next)
+        yield return cur.Value;
+}
+
+static string ListToArrowString<T>(Node<T>? head, int maxNodes = 50)
+{
+    var sb = new StringBuilder();
+    var seen = new HashSet<int>();
+    var cur = head;
+    int count = 0;
+
+    while (cur is not null && count < maxNodes)
+    {
+        if (!seen.Add(RuntimeHelpers.GetHashCode(cur)))
+        {
+            sb.Append(cur.Value).Append(" -> (cycle)");
+            return sb.ToString();
+        }
+        sb.Append(cur.Value).Append(" -> ");
+        cur = cur.Next;
+        count++;
+    }
+    sb.Append(cur is null ? "null" : "...");
+    return sb.ToString();
+}
+```
+
+</Step>
+
+</Explore>
+
+<Explain title="הוספה ומחיקה: PushFront, Append ו-RemoveFirst" id="ops-code">
+
+<Step fig="fig-1-4a" set={{ mode: 'ops', values: [1, 2, 3, 4], hasTail: false, highlightIdx: 0 }}>
+
+```csharp
+// הוספה בראש: O(1)
+static Node<T> PushFront<T>(Node<T>? head, T value)
+{
+    return new Node<T>(value, head);
+}
+
+// הוספה בסוף (בלי Tail): O(n)
+static Node<T>? Append<T>(Node<T>? head, T value)
+{
+    var n = new Node<T>(value);
+    if (head is null) return n; // מקרה קצה: רשימה ריקה
+
+    var cur = head;
+    while (cur.Next is not null) cur = cur.Next;
+    cur.Next = n;
+    return head;
+}
+
+// מחיקת מופע ראשון של ערך: O(n)
+static Node<T>? RemoveFirst<T>(Node<T>? head, T value)
+{
+    if (head is null) return null; // 1. רשימה ריקה
+
+    if (EqualityComparer<T>.Default.Equals(head.Value, value))
+        return head.Next;          // 2. המחיקה בראש הרשימה!
+
+    var prev = head;
+    var cur = head.Next;
+
+    while (cur is not null)
+    {
+        if (EqualityComparer<T>.Default.Equals(cur.Value, value))
+        {
+            prev.Next = cur.Next;  // 3. "תפירה" ודילוג על cur
+            return head;
+        }
+        prev = cur;
+        cur = cur.Next;
+    }
+
+    return head;                   // 4. הערך לא נמצא
+}
+```
+
+</Step>
+
+<Formula tex="\text{PushFront}: O(1), \qquad \text{Append (no Tail)}: O(n), \qquad \text{RemoveFirst}(v): O(n)" label="סיבוכיות פעולות ההוספה והמחיקה הסטטיות" />
+
+<Note>
+
+למה `EqualityComparer<T>.Default.Equals(...)` ולא `==`?
+כי ב-C# האופרטור `==` אינו מוגדר על טיפוס גנרי כללי `T`, ואילו `EqualityComparer<T>.Default` עובד נכון גם ל-`int`, גם ל-`string`, וגם ל-`null` בלי לזרוק `NullReferenceException`.
+
+</Note>
+
+</Explain>
+
+</Spread>
+
+<Page>
+
+<Example title="דוגמה: מעקב מלא אחרי רצף פעולות מהמחברת" id="ex-1-4-trace">
+
+עקבו אחרי הפלט של הקוד הבא (שלקוח ישירות מהמחברת):
+
+```csharp
+Node<int>? ops = null;
+ops = PushFront(ops, 2);
+ops = PushFront(ops, 1);
+ops = Append(ops, 3);
+ops = Append(ops, 4);
+ops = RemoveFirst(ops, 1);
+ops = RemoveFirst(ops, 3);
+ops = RemoveFirst(ops, 999);
+```
+
+מה מצב הרשימה אחרי כל שלב?
+
+<Solution>
+
+**רעיון:** עוקבים אחרי `ops` (שהוא `head`) וזוכרים שתמיד חייבים לשמור את הערך המוחזר חזרה ל-`ops`.
+
+1. אחרי שני `PushFront`: קודם `2 -> null`, ואז `1 -> 2 -> null`.
+2. אחרי שני `Append`: `1 -> 2 -> 3 -> 4 -> null`.
+3. `RemoveFirst(ops, 1)` — הערך נמצא בראש! מוחזר `head.Next`, כלומר `2 -> 3 -> 4 -> null`.
+4. `RemoveFirst(ops, 3)` — `prev` הוא `2`, `cur` הוא `3`. תופרים `prev.Next = cur.Next` ומקבלים `2 -> 4 -> null`.
+5. `RemoveFirst(ops, 999)` — הלולאה מסתיימת בלי התאמה, הרשימה נשארת `2 -> 4 -> null`.
+
+</Solution>
+
+</Example>
+
+<Check ids={['Q-1.4-return-head', 'Q-1.4-empty-append', 'Q-1.4-remove-cases']} />
+
+<Lab
+  section="מעבדה ד׳: הרצת Node<T>, BuildList, PushFront, Append ו-RemoveFirst"
+  prompt="פתחו את המחברת ב-GitHub Codespaces והריצו את כל תאי הקוד של חלק ד׳. נסו להוסיף פונקציה `RemoveAll<T>(head, value)` שמוחקת את כל המופעים של ערך!"
+/>
+
+<Summary>
+
+- `BuildList` שומר `tail` מקומי כדי להישאר ב-$O(n)$, ו-`ListToArrowString` מוגן ממעגלים.
+- ב-`PushFront`, `Append` ו-`RemoveFirst` חייבים להחזיר את ה-`head` החדש (ובפרט לטפל ברשימה ריקה ובמחיקת הראש).
+- להשוואת ערכים גנריים ב-C# משתמשים ב-`EqualityComparer<T>.Default.Equals`.
+
+</Summary>
+
+</Page>

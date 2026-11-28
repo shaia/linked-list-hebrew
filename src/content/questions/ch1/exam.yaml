@@ -1,0 +1,100 @@
+chapter: 1
+questions:
+  - id: Q-1-exam-1
+    type: exam
+    title: עיצוב ומימוש תור (Queue) מעל רשימה מקושרת ב-C#
+    prompt: 'נדרש לממש מחלקה `LinkedQueue<T>` ב-C# מעל רשימה מקושרת חד-כיוונית (עם `Node<T>` פרטי), התומכת ב-`Enqueue`, `TryDequeue` ו-`Count`, כך שכל שלוש הפעולות ירוצו בזמן $O(1)$.'
+    parts:
+      - label: א
+        points: 8
+        type: mc
+        objectives: [OBJ-1.2-1, OBJ-1.3-2]
+        prompt: 'אילו שדות פרטיים חייבים להחזיק בתוך `LinkedQueue<T>`, ובאיזה קצה מבצעים `Enqueue` ובאיזה `TryDequeue`?'
+        choices:
+          - text: 'שדות `_head`, `_tail`, `_count`; מבצעים `Enqueue` ב-`_tail` ו-`TryDequeue` מ-`_head`.'
+            correct: true
+            feedback: 'נכון! כך גם `Enqueue`, גם `TryDequeue` וגם `Count` הם $O(1)$.'
+          - text: 'שדה `_head` בלבד; `Enqueue` ב-`_head` ו-`TryDequeue` בסוף.'
+            feedback: 'הסרה מהסוף בחד-כיוונית היא $O(n)$.'
+          - text: 'שדות `_head` ו-`_tail`; `Enqueue` ב-`_head` ו-`TryDequeue` מ-`_tail`.'
+            feedback: 'גם עם `_tail`, הסרה מ-`_tail` בחד-כיוונית היא $O(n)$ כי אין `Prev`.'
+          - text: 'מערך `T[]` ללא צמתים.'
+            feedback: 'השאלה דרשה מימוש מעל רשימה מקושרת.'
+
+      - label: ב
+        points: 17
+        type: open
+        objectives: [OBJ-1.3-3, OBJ-1.4-2, OBJ-1.4-3]
+        prompt: 'כתבו ב-C# את המימוש של `Enqueue(T value)` ו-`bool TryDequeue(out T value)` תוך טיפול מלא בכל מקרי הקצה (תור ריק ותור עם איבר יחיד).'
+        solution:
+          - kind: given
+            text: 'שדות פרטיים: `private Node<T>? _head, _tail;` ו-`private int _count;`.'
+          - kind: idea
+            text: 'ב-`Enqueue` מטפלים בנפרד בתור ריק (`_head = _tail = node`). ב-`TryDequeue` מחזירים `false` אם ריק, מתקדמים ל-`_head.Next`, ואם `_head` הפך ל-`null` מאפסים גם `_tail = null`.'
+          - kind: computation
+            text: '`Enqueue`: `var n = new Node<T>(value); if (_tail is null) { _head = _tail = n; } else { _tail.Next = n; _tail = n; } _count++;`'
+          - kind: computation
+            text: '`TryDequeue`: `if (_head is null) { value = default!; return false; } value = _head.Value; _head = _head.Next; if (_head is null) _tail = null; _count--; return true;`'
+          - kind: check
+            text: 'בדיקת מקרה קצה (צומת יחיד): אחרי `Enqueue(7)` יש `_head == _tail == [7]`, `_count == 1`. אחרי `TryDequeue` חוזר `true` עם `7`, `_head == null`, `_tail == null`, `_count == 0`.'
+          - kind: result
+            text: 'שתי הפעולות רצות ב-$O(1)$ זמן ו-$O(1)$ זיכרון נוסף (למעט הצומת החדש), ושומרות על כל האינווריאנטים.'
+        rubric:
+          - text: 'ב-`Enqueue`: טיפול נכון בתור ריק (עדכון גם `_head` וגם `_tail`) וגם בתור לא-ריק (`_tail.Next = n; _tail = n`).'
+            weight: 2
+          - text: 'ב-`TryDequeue`: החזרת `false` עם `value = default!` כאשר התור ריק.'
+            weight: 1
+          - text: 'ב-`TryDequeue`: איפוס `_tail = null` כשהתור מתרוקן (`_head is null`).'
+            weight: 2
+          - text: 'עדכון מדויק של `_count++` ו-`_count--` בכל פעולה.'
+            weight: 1
+
+  - id: Q-1-exam-2
+    type: exam
+    title: היפוך רשימה במקום ומציאת אמצע ללא זיכרון עזר
+    prompt: 'נתונה רשימה מקושרת חד-כיוונית `Node<T>? head`. נדרש לנתח ולממש פעולות מצביעים בזמן $O(n)$ ובזיכרון נוסף $O(1)$.'
+    parts:
+      - label: א
+        points: 8
+        type: mc
+        objectives: [OBJ-1.5-1, OBJ-1.5-2]
+        prompt: 'מהי סדרת ההשמות הנכונה בתוך `while (curr is not null)` של `ReverseInPlace`?'
+        choices:
+          - text: '`var next = curr.Next; curr.Next = prev; prev = curr; curr = next;`'
+            correct: true
+            feedback: 'נכון! קודם שומרים `next`, הופכים את `curr.Next`, מקדמים `prev` ורק אז מקדמים `curr`.'
+          - text: '`curr.Next = prev; var next = curr.Next; prev = curr; curr = next;`'
+            misconception: MC-reverse-lose-next
+            feedback: 'דריסת `curr.Next` לפני שמירת `next` מאבדת את המשך הרשימה!'
+          - text: '`var next = curr.Next; curr.Next = prev; curr = next; prev = curr;`'
+            feedback: 'החלפת הסדר של שתי השורות האחרונות מקפיצה את `prev` ל-`next` ויוצרת מעגל עצמי.'
+          - text: '`prev = curr; curr = curr.Next; curr.Next = prev;`'
+            feedback: 'יזרוק `NullReferenceException` בצומת האחרון וישאיר את הראש מצביע קדימה.'
+
+      - label: ב
+        points: 17
+        type: open
+        objectives: [OBJ-1.5-1, OBJ-1.5-3]
+        prompt: 'כתבו פונקציה `bool IsPalindrome<T>(Node<T>? head)` שבודקת האם הרשימה היא פלינדרום בזמן $O(n)$ ובזיכרון נוסף $O(1)$, בעזרת `FindMiddle` ו-`ReverseInPlace`.'
+        solution:
+          - kind: given
+            text: 'מצביע לראש רשימה חד-כיוונית `Node<T>? head`.'
+          - kind: idea
+            text: 'מוצאים את אמצע הרשימה עם `slow`/`fast`, הופכים את החצי השני במקום עם `ReverseInPlace(slow)`, משווים איבר-מול-איבר מ-`head` ומ-`secondHalf` עם `EqualityComparer<T>.Default.Equals`.'
+          - kind: step
+            text: 'מקרה קצה: אם `head is null || head.Next is null` מחזירים `true`.'
+          - kind: computation
+            text: 'מציאת אמצע: `var slow = head; var fast = head; while (fast is not null && fast.Next is not null) { slow = slow!.Next; fast = fast.Next.Next; }`.'
+          - kind: computation
+            text: 'היפוך והשוואה: `var right = ReverseInPlace(slow); var left = head; while (right is not null) { if (!EqualityComparer<T>.Default.Equals(left!.Value, right.Value)) return false; left = left.Next; right = right.Next; } return true;`'
+          - kind: result
+            text: 'זמן ריצה $O(n)$ (מעבר למציאת אמצע + היפוך חצי + השוואה), וזיכרון נוסף $O(1)$.'
+        rubric:
+          - text: 'שימוש נכון ב-`slow`/`fast` עם תנאי `fast is not null && fast.Next is not null`.'
+            weight: 2
+          - text: 'היפוך החצי השני במקום באמצעות `ReverseInPlace` בלי להקצות מערך/מחסנית.'
+            weight: 2
+          - text: 'השוואה נכונה בלולאה עד `right is not null` עם `EqualityComparer<T>.Default.Equals`.'
+            weight: 1
+          - text: 'טיפול במקרי קצה (רשימה ריקה / צומת יחיד) וניתוח סיבוכיות $O(n)$ זמן ו-$O(1)$ זיכרון.'
+            weight: 1

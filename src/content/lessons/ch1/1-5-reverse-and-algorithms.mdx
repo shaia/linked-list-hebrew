@@ -1,0 +1,203 @@
+---
+id: '1.5'
+chapter: 1
+order: 5
+title: 'היפוך רשימה במקום ואלגוריתמי מצביעים'
+subtitle: היפוך איטרטיבי ב-O(n) זמן ו-O(1) זיכרון עם אנימציה חיה, מציאת אמצע, זיהוי מעגל (Floyd) ואתגרים
+minutes: 35
+objectives:
+  - id: OBJ-1.5-1
+    text: להתחקות צעד אחר צעד אחר אלגוריתם היפוך רשימה במקום עם שלושת המצביעים prev, curr ו-next
+  - id: OBJ-1.5-2
+    text: להוכיח שההיפוך רץ בזמן O(n) ובזיכרון נוסף O(1), ולהסביר מה קורה אם הופכים את סדר ההשמות
+  - id: OBJ-1.5-3
+    text: להשתמש בטכניקת מצביע איטי ומהיר (slow/fast) למציאת אמצע הרשימה ולזיהוי מעגל (Floyd)
+prerequisites: ['1.4']
+videos: []
+figures: [fig-1-5a]
+---
+
+import ReverseLab from '~/sims/ReverseLab.astro';
+
+<Spread
+  fig="fig-1-5a"
+  n="1.5א"
+  caption="האנימציה האינטראקטיבית של היפוך רשימה במקום, מציאת אמצע וזיהוי מעגל (Floyd). לחצו 'נגן' או 'צעד הבא' וראו איזו שורת קוד רצה בכל רגע."
+  figure={ReverseLab}
+  figureProps={{ mode: 'reverse', initial: [1, 2, 3, 4, 5], showTabs: true }}
+>
+
+<Hook title="להפוך שרשרת שלמה בלי ליצור אפילו צומת אחד חדש">
+
+איך הופכים את הרשימה `1 -> 2 -> 3 -> 4 -> 5 -> null` לרשימה `5 -> 4 -> 3 -> 2 -> 1 -> null` **<Term id="in-place">במקום</Term> (In-Place)** — בלי מערך עזר, בלי מחסנית ובלי להקצות שום אובייקט חדש?
+
+התשובה היא ריקוד מדויק של שלושה מצביעים בלבד: `prev`, `curr` ו-`next`.
+
+</Hook>
+
+<Predict
+  id="pred-1-5"
+  prompt="בתוך לולאת ההיפוך `while (curr is not null)` יש ארבע שורות. איזו שורה חייבת להתבצע **ראשונה** בכל איטרציה?"
+  choices={[
+    'curr.Next = prev;',
+    'var next = curr.Next;',
+    'prev = curr;',
+    'curr = next;',
+  ]}
+  answer={1}
+>
+
+בדקו באיור 1.5א: לחצו על 'צעד הבא' ושימו לב איזו שורה נדלקת ראשונה בכל סיבוב.
+
+</Predict>
+
+<Explore title="ארבע השורות של ההיפוך — צעד אחר צעד">
+
+<Step fig="fig-1-5a" set={{ mode: 'reverse', values: [1, 2, 3, 4, 5], frame: 0 }}>
+
+**מצב התחלתי:** `prev = null` (עדיין לא הפכנו כלום), `curr = head` (הצומת `1`).
+האינווריאנט (הטענה שנכונה בתחילת כל איטרציה): החלק שמאחורי `prev` כבר הפוך לחלוטין, ו-`curr` הוא הראש של החלק שעדיין לא הפכנו.
+
+</Step>
+
+<Step fig="fig-1-5a" set={{ mode: 'reverse', values: [1, 2, 3, 4, 5], frame: 1 }}>
+
+**שורה 1: `var next = curr.Next;`** — שומרים את המשך הרשימה (`2`) במשתנה מקומי לפני שנוגעים בחץ של `1`. בלי השורה הזאת, המשך הרשימה יינתק ויאבד!
+
+</Step>
+
+<Step fig="fig-1-5a" set={{ mode: 'reverse', values: [1, 2, 3, 4, 5], frame: 2 }}>
+
+**שורה 2: `curr.Next = prev;`** — רגע ההיפוך! החץ של `1` מפסיק להצביע קדימה אל `2` ועובר להצביע אחורה אל `prev` (`null`).
+
+</Step>
+
+<Step fig="fig-1-5a" set={{ mode: 'reverse', values: [1, 2, 3, 4, 5], frame: 4 }}>
+
+**שורות 3 ו-4: `prev = curr; curr = next;`** — מקדמים את שני המצביעים צעד אחד קדימה. עכשיו `prev` על `1` ו-`curr` על `2`, והאינווריאנט נשמר!
+
+</Step>
+
+<Step fig="fig-1-5a" set={{ mode: 'reverse', values: [1, 2, 3, 4, 5], frame: 21 }}>
+
+**סיום הלולאה:** כש-`curr` מגיע ל-`null`, עברנו על כל $n$ הצמתים בדיוק פעם אחת. מי הראש החדש של הרשימה ההפוכה? **`prev`** (הצומת `5`)!
+
+</Step>
+
+</Explore>
+
+<Explain title="הקוד ב-C# וטכניקת Slow / Fast">
+
+```csharp
+static Node<T>? ReverseInPlace<T>(Node<T>? head)
+{
+    Node<T>? prev = null;
+    var curr = head;
+
+    while (curr is not null)
+    {
+        var next = curr.Next; // 1. שמירת ההמשך
+        curr.Next = prev;     // 2. היפוך המצביע
+        prev = curr;          // 3. קידום prev
+        curr = next;          // 4. קידום curr
+    }
+
+    return prev; // הראש החדש
+}
+```
+
+<Formula tex="T_{\text{Reverse}}(n) = O(n), \qquad S_{\text{Reverse}}(n) = O(1)" label="סיבוכיות זמן וזיכרון של היפוך רשימה במקום" />
+
+### אלגוריתמים קלאסיים עם <Term id="slow-fast">מצביע איטי ומהיר</Term>
+
+<Step fig="fig-1-5a" set={{ mode: 'middle', values: [1, 2, 3, 4, 5], frame: 0 }}>
+
+**1) מציאת אמצע הרשימה — `FindMiddle(head)`.** מתחילים עם `slow = head` ו-`fast = head`. בכל צעד `slow` מתקדם צעד אחד ו-`fast` מתקדם שני צעדים (`while (fast?.Next is not null)`). כש-`fast` מגיע לסוף, `slow` עבר בדיוק חצי דרך — ולכן הוא עומד באמצע!
+
+```csharp
+static Node<T>? FindMiddle<T>(Node<T>? head)
+{
+    var slow = head;
+    var fast = head;
+    while (fast is not null && fast.Next is not null)
+    {
+        slow = slow!.Next;
+        fast = fast.Next.Next;
+    }
+    return slow;
+}
+```
+
+</Step>
+
+<Step fig="fig-1-5a" set={{ mode: 'cycle', values: [1, 2, 3, 4, 5], hasCycle: true, frame: 0 }}>
+
+**2) זיהוי מעגל — <Term id="floyd-cycle">אלגוריתם פלויד</Term> (`HasCycle`).** אותם שני מצביעים (`slow` זז $+1$, `fast` זז $+2$). אם אין מעגל — `fast` יגיע ל-`null`. אם יש מעגל — `fast` נכנס למעגל וסוגר את המרחק מ-`slow` בצעד אחד בכל איטרציה, ולכן הם **חייבים להיפגש** (`slow == fast`) בזמן $O(n)$ ובזיכרון $O(1)$!
+
+```csharp
+static bool HasCycle<T>(Node<T>? head)
+{
+    var slow = head;
+    var fast = head;
+    while (fast is not null && fast.Next is not null)
+    {
+        slow = slow!.Next;
+        fast = fast.Next.Next;
+        if (ReferenceEquals(slow, fast)) return true;
+    }
+    return false;
+}
+```
+
+</Step>
+
+<Note>
+
+שימו לב להשוואה ב-`HasCycle`: משתמשים ב-`ReferenceEquals(slow, fast)` (אותו אובייקט צומת בזיכרון!), לא בהשוואת `slow.Value == fast.Value` — כי לשני צמתים שונים יכול להיות אותו ערך בלי שיש מעגל!
+
+</Note>
+
+</Explain>
+
+</Spread>
+
+<Page>
+
+<Example title="דוגמה מאתגרת מהמחברת: היפוך בקבוצות של k (ReverseKGroup)" id="ex-1-5-kgroup">
+
+נתונה רשימה `1 -> 2 -> 3 -> 4 -> 5 -> null` ו-$k = 2$.
+רוצים להפוך כל קבוצה של $k$ צמתים ברצף, ולהשאיר שארית קצרה מ-$k$ כמו שהיא:
+`2 -> 1 -> 4 -> 3 -> 5 -> null`.
+
+איך מתכננים את האלגוריתם בעזרת אותו רעיון של היפוך במקום?
+
+<Solution>
+
+**רעיון:** משתמשים בצומת דמה (`dummy`) לפני `head`, בודקים אם נשארו לפחות $k$ צמתים, הופכים את הקבוצה הנוכחית במקום, ותופרים את ראש הקבוצה הקודמת אל ראש הקבוצה ההפוכה.
+
+1. בודקים בלולאה קצרה אם מ-`groupPrev` אפשר להתקדם $k$ צעדים אל `kth`. אם לא — עוצרים ומחזירים `dummy.Next`.
+2. שומרים `groupNext = kth.Next`.
+3. הופכים את הצמתים מ-`groupPrev.Next` עד `kth` עם `prev = groupNext` (כך שהזנב החדש של הקבוצה כבר מחובר אוטומטית להמשך!).
+4. מעדכנים `groupPrev.Next = kth` ומקדמים `groupPrev` לזנב החדש של הקבוצה.
+5. סיבוכיות: כל צומת נבדק ונראה מספר קבוע של פעמים ⇒ זמן $O(n)$ וזיכרון $O(1)$.
+
+</Solution>
+
+</Example>
+
+<Check ids={['Q-1.5-order-of-lines', 'Q-1.5-return-value', 'Q-1.5-floyd-equality']} />
+
+<Lab
+  section="מעבדה ה׳: היפוך, אנימציה חיה והתרגילים ב-C#"
+  prompt="פתחו את המחברת ב-GitHub Codespaces! הריצו את ReverseInPlace ואת האנימציה, ואז פתחו תאים חדשים וממשו בעצמכם את FindMiddle, HasCycle ו-ReverseKGroup."
+/>
+
+<Summary>
+
+- היפוך רשימה במקום דורש 3 מצביעים (`prev`, `curr`, `next`), רץ ב-$O(n)$ זמן ו-$O(1)$ זיכרון, ומחזיר את `prev`.
+- חייבים לשמור `next = curr.Next` **לפני** שכותבים `curr.Next = prev`.
+- מצביעי `slow` ($+1$) ו-`fast` ($+2$) פותרים גם מציאת אמצע וגם זיהוי מעגל (Floyd) ב-$O(n)$ זמן ו-$O(1)$ זיכרון.
+
+</Summary>
+
+</Page>

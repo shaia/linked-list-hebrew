@@ -1,0 +1,44 @@
+- id: MC-contiguous
+  title: צמתי רשימה מקושרת שמורים ברצף בזיכרון
+  belief: 'כמו מערך, הצמתים של רשימה מקושרת מוקצים זה ליד זה בזיכרון ולכן אפשר לגשת לאיבר ה-$k$ ב-$O(1)$.'
+  truth: 'כל `new Node<T>(...)` מוקצה בנפרד על ה-Heap בכתובת כלשהי. הגישה לאיבר ה-$k$ דורשת מעקב אחרי $k$ הפניות `Next`, כלומר $O(k)$.'
+  remedy:
+    lesson: '1.1'
+    anchor: fig-1-1a
+    label: השוואת זיכרון בין מערך לרשימה מקושרת
+
+- id: MC-addlast-always-o1
+  title: הוספה לסוף רשימה היא תמיד O(1)
+  belief: 'מכיוון שרשימה מקושרת מהירה בהוספות, גם `AddLast` רץ תמיד בזמן קבוע $O(1)$.'
+  truth: '`AddLast` רץ ב-$O(1)$ רק אם המחלקה שומרת מצביע `Tail`. כשמחזיקים רק `Head`, צריך לסרוק את כל הרשימה עד הזנב, וזה לוקח $O(n)$.'
+  remedy:
+    lesson: '1.3'
+    anchor: fig-1-3a
+    label: השפעת Tail על AddLast
+
+- id: MC-expose-node
+  title: חשיפת Node החוצה מקלה על השימוש בלי סיכון
+  belief: 'עדיף לתת למשתמשי המחלקה גישה ישירה ל-`Node.Next` כדי שיוכלו לבצע פעולות מהר יותר.'
+  truth: 'חשיפת `Node<T>` עם `Next` פתוח לכתיבה מאפשרת לקוד חיצוני לשבור את `Count`, לנתק את `Tail` או ליצור מעגל אינסופי.'
+  remedy:
+    lesson: '1.3'
+    anchor: design-notes
+    label: החלטות עיצוב והסתרת Node
+
+- id: MC-head-not-updated
+  title: הסרת הראש או הוספה בראש משנות את head אוטומטית
+  belief: 'מספיק לשנות שדות בתוך הפונקציה `PushFront` או `RemoveFirst` בלי להחזיר את ה-`head` החדש.'
+  truth: 'ב-C# הפרמטר `head` מועבר by-value (עותק של ההפניה). כשמשנים את הצומת הראשון, הפונקציה חייבת להחזיר את ה-`head` החדש (או לעדכן שדה של מחלקה עוטפת).'
+  remedy:
+    lesson: '1.4'
+    anchor: ops-code
+    label: החזרת head חדש ב-PushFront ו-RemoveFirst
+
+- id: MC-reverse-lose-next
+  title: אפשר להפוך curr.Next = prev לפני ששומרים את next
+  belief: 'בהיפוך רשימה אפשר קודם לכתוב `curr.Next = prev` ואז להתקדם עם `curr = curr.Next`.'
+  truth: 'ברגע שכותבים `curr.Next = prev`, ההפניה להמשך הרשימה נדרסת ואובדת! חייבים לשמור `var next = curr.Next` לפני שינוי `curr.Next`.'
+  remedy:
+    lesson: '1.5'
+    anchor: fig-1-5a
+    label: אנימציית היפוך הרשימה ושמירת next
