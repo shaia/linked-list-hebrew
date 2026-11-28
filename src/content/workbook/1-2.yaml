@@ -1,0 +1,96 @@
+lesson: '1.2'
+practice:
+  - id: W-1.2-01
+    level: basic
+    qualitative: false
+    objectives: [OBJ-1.2-1]
+    prompt: 'ממשו מחלקה קצרה `LinkedStack<T>` עם `Push(T value)` ו-`Pop()` מעל רשימה מקושרת חד-כיוונית בסיבוכיות $O(1)$.'
+    answer: 'שומרים `_head` בלבד: `Push` מבצע `_head = new Node<T>(value, _head);` ו-`Pop` שולף `_head.Value` ומקדם `_head = _head.Next;`.'
+    solution:
+      - kind: idea
+        text: 'במחסנית (LIFO) שתי הפעולות מתבצעות באותו קצה — בראש הרשימה (`_head`).'
+      - kind: computation
+        text: '`public void Push(T v) { _head = new Node<T>(v, _head); _count++; }`'
+      - kind: computation
+        text: '`public T Pop() { if (_head is null) throw new InvalidOperationException(); var v = _head.Value; _head = _head.Next; _count--; return v; }`'
+      - kind: result
+        text: 'גם `Push` וגם `Pop` רצים ב-$O(1)$ ללא צורך ב-`_tail`.'
+
+  - id: W-1.2-02
+    level: basic
+    qualitative: true
+    objectives: [OBJ-1.2-2]
+    prompt: 'הסבירו בקצרה איזה תפקיד ממלאת ה-`Dictionary` ואיזה תפקיד ממלאת הרשימה הדו-כיוונית בתוך `LRU Cache`.'
+    answer: 'ה-`Dictionary` מאפשר איתור צומת לפי מפתח ב-$O(1)$; הרשימה הדו-כיוונית שומרת את סדר השימוש ומאפשרת העברה לראש ופינוי מהזנב ב-$O(1)$.'
+    solution:
+      - kind: step
+        text: 'בלי `Dictionary`, חיפוש מפתח ברשימה היה לוקח $O(n)$.'
+      - kind: step
+        text: 'בלי רשימה דו-כיוונית, לא היה סדר שימוש שאפשר לעדכן ב-$O(1)$ בעת גישה לפריט אמצעי.'
+      - kind: result
+        text: 'השילוב של השניים מעניק `Get` ו-`Put` ב-$O(1)$.'
+
+  - id: W-1.2-03
+    level: mid
+    qualitative: false
+    objectives: [OBJ-1.2-2]
+    prompt: 'נתון `LRU Cache` בקיבולת 3 שמכיל כרגע (מהראש לזנב): `Head -> [C] <-> [B] <-> [A] <- Tail`. עקבו אחרי הרצף: `Get(A)`, `Put(D)`, `Get(B)`, `Put(E)`. אילו פריטים נשארים במטמון ובאיזה סדר?'
+    answer: 'בסיום המטמון מכיל `Head -> [E] <-> [D] <-> [A] <- Tail` (הפריטים `B` ו-`C` פונו; `Get(B)` היה miss).'
+    solution:
+      - kind: step
+        text: '`Get(A)` — `A` נמצא ועובר לראש: `A <-> C <-> B`.'
+      - kind: step
+        text: '`Put(D)` — נכנס לראש וחורגים מקיבולת 3, לכן `B` (הזנב) מפונה: `D <-> A <-> C`.'
+      - kind: step
+        text: '`Get(B)` — `B` כבר לא במטמון (cache miss), הרשימה לא משתנה: `D <-> A <-> C`.'
+      - kind: step
+        text: '`Put(E)` — נכנס לראש, ו-`C` (הזנב) מפונה: `E <-> D <-> A`.'
+      - kind: result
+        text: 'מצב סופי: `E <-> D <-> A`.'
+
+  - id: W-1.2-04
+    level: mid
+    qualitative: false
+    objectives: [OBJ-1.2-2]
+    prompt: 'כתבו ב-C# פונקציה שמנתקת צומת אמצעי `node` מתוך רשימה דו-כיוונית (`Prev`, `Next`), בהנחה ש-`node` אינו הראש ואינו הזנב.'
+    answer: '`node.Prev!.Next = node.Next; node.Next!.Prev = node.Prev; node.Prev = null; node.Next = null;`'
+    solution:
+      - kind: idea
+        text: 'מחברים ישירות את הצומת שלפני `node` לצומת שאחרי `node` בשני הכיוונים.'
+      - kind: computation
+        text: '`node.Prev!.Next = node.Next; node.Next!.Prev = node.Prev;`'
+      - kind: check
+        text: 'איפוס `node.Prev = null; node.Next = null;` מונע הפניות תלויות ומקל על ה-GC.'
+      - kind: result
+        text: 'הניתוק מתבצע ב-$O(1)$.'
+
+  - id: W-1.2-05
+    level: exam
+    qualitative: true
+    objectives: [OBJ-1.2-1, OBJ-1.2-3]
+    prompt: 'למה במימוש של `Queue<T>` ב-.NET (`System.Collections.Generic.Queue<T>`) בחרו בפועל במערך מעגלי (`T[]`) ולא ברשימה מקושרת, אף ששתיהן נותנות $O(1)$?'
+    answer: 'מערך מעגלי נותן $O(1)$ (ממוצע בהגדלה) בלי להקצות אובייקט `Node` בכל `Enqueue`, עם מקומיות מטמון מעולה ואפס עומס GC לצמתים.'
+    solution:
+      - kind: step
+        text: 'רשימה מקושרת מקצה אובייקט חדש בכל `Enqueue` ומשאירה אותו ל-GC אחרי `Dequeue`.'
+      - kind: step
+        text: 'מערך מעגלי משתמש בשני אינדקסים (`_head`, `_tail`) מודולו גודל המערך, ממחזר את אותם תאים רציפים ומגדיל רק כשמתמלא.'
+      - kind: result
+        text: 'במערכות ייצור, רשימה מקושרת נבחרת רק כשבאמת צריך ניתוק/תפירה באמצע ב-$O(1)$ או יציבות הפניות לצמתים.'
+
+  - id: W-1.2-06
+    level: exam
+    qualitative: true
+    objectives: [OBJ-1.2-3]
+    prompt: 'התאימו לכל מערכת את מבנה הנתונים המתאים ביותר ונמקו: (א) ניהול היסטוריית עריכה עם `Undo`/`Redo`; (ב) מערכת שממיינת 2 מיליון רשומות לפי תאריך; (ג) מאגר חיבורים פנויים (`Object Pool`) עם הקצאה והחזרה מהירות.'
+    answer: '(א) רשימה דו-כיוונית (או שתי מחסניות); (ב) מערך / `List<T>`; (ג) `Free-List` מעל רשימה מקושרת.'
+    solution:
+      - kind: step
+        text: '(א) מעבר קדימה/אחורה צעד אחד בכל פעם מתאים טבעית ל-`Prev`/`Next`.'
+      - kind: step
+        text: '(ב) מיון מהיר/חיפוש על 2 מיליון רשומות דורש גישה אקראית ומקומיות מטמון ⇒ מערך / `List<T>`.'
+      - kind: step
+        text: '(ג) קישור הפנויים כ-`Free-List` מאפשר השאלה והחזרה מהראש ב-$O(1)$ בלי הקצאות נוספות.'
+      - kind: result
+        text: 'בחירת המבנה נגזרת תמיד מדפוס הגישה הדומיננטי.'
+challenge: []

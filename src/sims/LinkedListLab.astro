@@ -1,0 +1,13 @@
+---
+import LinkedListLabIsland, { type LabMode } from './LinkedListLab';
+
+interface Props {
+  id: string;
+  mode?: LabMode;
+  initial?: number[];
+  hasTail?: boolean;
+  showTabs?: boolean;
+}
+---
+
+<LinkedListLabIsland client:visible {...Astro.props} />

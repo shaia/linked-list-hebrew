@@ -1,0 +1,154 @@
+chapter: 1
+questions:
+  - id: Q-1.2-queue-tail
+    type: mc
+    objectives: [OBJ-1.2-1]
+    qualitative: true
+    level: basic
+    prompt: 'כדי לממש תור (`Queue`) מעל רשימה מקושרת חד-כיוונית כך שגם `Enqueue` וגם `Dequeue` יהיו $O(1)$, אילו מצביעים חייבים לשמור ובאילו קצוות עובדים?'
+    choices:
+      - text: 'שומרים `Head` ו-`Tail`: מוסיפים (`Enqueue`) ב-`Tail` ומוציאים (`Dequeue`) מ-`Head`.'
+        correct: true
+        feedback: 'נכון! `AddLast` עם `Tail` הוא $O(1)$ ו-`RemoveFirst` מ-`Head` הוא $O(1)$.'
+      - text: 'מספיק `Head` בלבד: מוסיפים ב-`Head` ומוציאים מהזנב.'
+        feedback: 'הוצאה מהזנב ברשימה חד-כיוונית דורשת למצוא את הצומת שלפני הזנב — וזה $O(n)$ גם אם יש `Tail`!'
+      - text: 'שומרים `Head` ו-`Tail`: מוסיפים ב-`Head` ומוציאים מ-`Tail`.'
+        feedback: 'זהירות! ברשימה חד-כיוונית אי אפשר להסיר מ-`Tail` ב-$O(1)$ כי אין מצביע `Prev` אחורה.'
+      - text: 'אי אפשר לממש `Queue` ב-$O(1)$ עם רשימה חד-כיוונית.'
+        feedback: 'אפשר בהחלט, כל עוד `Enqueue` בזנב ו-`Dequeue` בראש.'
+
+  - id: Q-1.2-stack-end
+    type: mc
+    objectives: [OBJ-1.2-1]
+    qualitative: true
+    level: basic
+    prompt: 'למה מממשים מחסנית (`Stack`) מעל רשימה חד-כיוונית באמצעות `Push` ו-`Pop` ב-`Head` ולא ב-`Tail`?'
+    choices:
+      - text: 'כי ב-`Head` גם הוספה וגם הסרה לוקחות $O(1)$, בעוד שהסרה מ-`Tail` בחד-כיוונית דורשת $O(n)$ כדי למצוא את הצומת הקודם.'
+        correct: true
+        feedback: 'מדויק! בלי מצביע `Prev`, אין איך לסגת צעד אחורה מהזנב ב-$O(1)$.'
+      - text: 'כי אי אפשר להוסיף איברים ל-`Tail`.'
+        feedback: 'אפשר להוסיף ל-`Tail` ב-$O(1)$ אם שומרים אותו, הבעיה היא בהסרה (`Pop`).'
+      - text: 'כי ב-`Stack` תמיד שומרים רק איבר אחד.'
+        feedback: 'מחסנית יכולה להכיל מספר בלתי מוגבל של איברים.'
+      - text: 'כי `Head` מהיר יותר במטמון המעבד מ-`Tail`.'
+        feedback: 'ההבדל הוא אלגוריתמי ($O(1)$ מול $O(n)$), לא במטמון.'
+
+  - id: Q-1.2-queue-dequeue-tail-trap
+    type: mc
+    objectives: [OBJ-1.2-1]
+    level: mid
+    prompt: 'בתור שממומש מעל רשימה חד-כיוונית עם `Head` ו-`Tail`, אם מנסים להחליף כיוון (`Enqueue` ב-`Head` ו-`Dequeue` ב-`Tail`), מה תהיה סיבוכיות `Dequeue`?'
+    choices:
+      - text: '$O(n)$, כי צריך לסרוק מהראש כדי למצוא את הצומת שלפני `Tail`.'
+        correct: true
+        feedback: 'נכון! בחד-כיוונית אין הפניה אחורה, ולכן `RemoveLast` הוא תמיד $O(n)$.'
+      - text: '$O(1)$, כי יש לנו מצביע `Tail`.'
+        misconception: MC-addlast-always-o1
+        feedback: 'החזקת `Tail` עוזרת ל-`AddLast`, אבל כדי למחוק את `Tail` צריך לעדכן את `beforeTail.Next = null`, ובלי `Prev` זה לוקח $O(n)$.'
+      - text: '$O(\log n)$.'
+        feedback: 'אין חיפוש בינארי ברשימה מקושרת.'
+      - text: '$O(n^2)$.'
+        feedback: 'סריקה אחת מ-`Head` מספיקה, ולכן זה $O(n)$.'
+
+  - id: Q-1.2-lru-structure
+    type: mc
+    objectives: [OBJ-1.2-2]
+    qualitative: true
+    level: basic
+    prompt: 'אילו שני מבני נתונים משולבים יחד במימוש הקלאסי של `LRU Cache` בסיבוכיות $O(1)$?'
+    choices:
+      - text: 'רשימה דו-כיוונית (לסדר השימוש והזזה ב-$O(1)$) + `Dictionary` (לאיתור צומת לפי מפתח ב-$O(1)$).'
+        correct: true
+        feedback: 'נכון! ה-`Dictionary` נותן גישה מיידית לצומת, והרשימה הדו-כיוונית מעבירה אותו לראש או מסירה מהזנב ב-$O(1)$.'
+      - text: 'רשימה חד-כיוונית + מערך ממוין.'
+        feedback: 'לא ניתן לנתק צומת אמצעי מרשימה חד-כיוונית ב-$O(1)$ בלי לדעת את קודמו.'
+      - text: 'מחסנית + תור.'
+        feedback: 'אי אפשר לשלוף פריט מאמצע מחסנית או תור ב-$O(1)$.'
+      - text: 'שני מערכים דינמיים.'
+        feedback: 'הזזת פריט אמצעי לראש מערך לוקחת $O(n)$.'
+
+  - id: Q-1.2-lru-why-doubly
+    type: mc
+    objectives: [OBJ-1.2-2]
+    qualitative: true
+    level: mid
+    prompt: 'כשמתבצעת גישה לפריט קיים באמצע ה-`LRU Cache`, מדוע הרשימה חייבת להיות **דו-כיוונית** ולא חד-כיוונית?'
+    choices:
+      - text: 'כדי לנתק את הצומת ממיקומו הנוכחי (`node.Prev.Next = node.Next; node.Next.Prev = node.Prev;`) ב-$O(1)$.'
+        correct: true
+        feedback: 'מדויק! בלי `node.Prev` היינו חייבים לסרוק מ-`Head` ב-$O(n)$.'
+      - text: 'כי `Dictionary` ב-C# עובד רק עם רשימות דו-כיווניות.'
+        feedback: '`Dictionary` יכול לשמור הפניה לכל אובייקט שהוא.'
+      - text: 'כי ברשימה דו-כיוונית הגישה לאינדקס $k$ היא $O(1)$.'
+        feedback: 'גם ברשימה דו-כיוונית גישה לאינדקס $k$ היא $O(k)$.'
+      - text: 'כי היא חוסכת זיכרון לעומת חד-כיוונית.'
+        feedback: 'להפך: היא שומרת הפניה נוספת (`Prev`) בכל צומת, אבל מרוויחה $O(1)$ בניתוק.'
+
+  - id: Q-1.2-undo-redo
+    type: mc
+    objectives: [OBJ-1.2-2]
+    qualitative: true
+    level: basic
+    prompt: 'כיצד רשימה דו-כיוונית מתאימה לייצוג היסטוריית פעולות `Undo` / `Redo`?'
+    choices:
+      - text: 'מצביע המצב הנוכחי נע אחורה דרך `Prev` עבור `Undo` וקדימה דרך `Next` עבור `Redo`.'
+        correct: true
+        feedback: 'נכון! ההפניות לשני הכיוונים מאפשרות תנועה מיידית אחורה וקדימה ב-$O(1)$.'
+      - text: 'כל `Undo` הופך את כל הרשימה במקום.'
+        feedback: 'אין צורך להפוך כלום — פשוט מזיזים את המצביע הנוכחי ל-`Prev`.'
+      - text: 'אפשר לעשות רק `Undo` אבל לא `Redo`.'
+        feedback: 'המצביע `Next` מאפשר בדיוק את פעולת ה-`Redo`.'
+      - text: 'היא מאפשרת גישה לאקראית לפעולה ה-500 ב-$O(1)$.'
+        feedback: 'גישה לאינדקס שרירותי היא $O(k)$, אבל ל-`Undo`/`Redo` תמיד זזים צעד אחד.'
+
+  - id: Q-1.2-rule-of-thumb
+    type: mc
+    objectives: [OBJ-1.2-3]
+    qualitative: true
+    level: basic
+    prompt: 'לפי כלל האצבע, מתי נעדיף `Array` או `List<T>` על פני רשימה מקושרת?'
+    choices:
+      - text: 'כשצריך גישה אקראית מהירה לפי אינדקס (`items[i]`) וביצועי מטמון (CPU Cache) טובים.'
+        correct: true
+        feedback: 'נכון! זה המקרה השכיח ביותר ברוב האפליקציות.'
+      - text: 'כשמוחקים שוב ושוב מצומת שכבר יש לנו הפניה אליו באמצע אוספים ענקיים.'
+        feedback: 'בדיוק במקרה הזה רשימה דו-כיוונית עדיפה ($O(1)$ מול $O(n)$).'
+      - text: 'כשמממשים `Free-List` של אובייקטים פנויים בהקצאה מהירה מהראש.'
+        feedback: 'ל-`Free-List` רשימה מקושרת מתאימה מאוד.'
+      - text: 'כשמממשים שרשור התנגשויות (Chaining) בתוך bucket.'
+        feedback: 'גם Chaining הוא שימוש קלאסי לרשימה מקושרת.'
+
+  - id: Q-1.2-freelist
+    type: mc
+    objectives: [OBJ-1.2-3]
+    qualitative: true
+    level: mid
+    prompt: 'מה היתרון של שימוש ב-`Free-List` (רשימה מקושרת של אובייקטים פנויים ב-Object Pool)?'
+    choices:
+      - text: 'הקצאה והחזרה מהירות בראש הרשימה ב-$O(1)$, תוך מיחזור אובייקטים והקטנת העומס על ה-GC.'
+        correct: true
+        feedback: 'מעולה! במקום ליצור אובייקטים חדשים ולזרוק אותם ל-GC, מקשרים את הפנויים לשימוש חוזר.'
+      - text: 'אפשרות לבצע חיפוש בינארי על האובייקטים הפנויים.'
+        feedback: 'לא מחפשים לפי אינדקס ב-Free-List — רק לוקחים את הפנוי הראשון ומחזירים לראש.'
+      - text: 'האובייקטים הפנויים הופכים לרציפים בזיכרון.'
+        misconception: MC-contiguous
+        feedback: 'קישור ברשימה אינו משנה את הכתובות הפיזיות של האובייקטים ב-Heap.'
+      - text: 'אין צורך בשום הפניה `Next`.'
+        feedback: 'ההפניה `Next` היא זו שמקשרת בין הפריטים הפנויים.'
+
+  - id: Q-1.2-chaining-choose
+    type: mc
+    objectives: [OBJ-1.2-3]
+    level: exam
+    prompt: 'אתם כותבים מנוע משחק שמריץ לולאה של 60 פריימים בשנייה וסורק מערך של 50,000 חלקיקים פעילים כדי לעדכן את מיקומם. מה עדיף ולמה?'
+    choices:
+      - text: 'מערך רציף (`struct[]` / `List<T>`) בזכות מקומיות מטמון מעולה ומיעוט הקצאות GC.'
+        correct: true
+        feedback: 'נכון מאוד! בלולאה צפופה על עשרות אלפי פריטים, זיכרון רציף (data-oriented design) מהיר משמעותית מרשימה מקושרת.'
+      - text: 'רשימה מקושרת, כי סריקה סדרתית בה מהירה יותר ממערך.'
+        feedback: 'סריקה סדרתית של מערך מהירה הרבה יותר בגלל ה-CPU Cache prefetcher.'
+      - text: 'רשימה דו-כיוונית, כי היא צורכת פחות זיכרון ממערך.'
+        feedback: 'רשימה דו-כיוונית צורכת יותר זיכרון (שתי הפניות + כותרת אובייקט לכל צומת).'
+      - text: 'אין שום הבדל בביצועים כי שניהם $O(n)$.'
+        feedback: 'בפועל הפרש המטמון יכול להגיע לפי 5–20 גם כששניהם $O(n)$.'

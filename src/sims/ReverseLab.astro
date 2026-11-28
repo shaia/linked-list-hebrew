@@ -1,0 +1,12 @@
+---
+import ReverseLabIsland, { type AlgoMode } from './ReverseLab';
+
+interface Props {
+  id: string;
+  mode?: AlgoMode;
+  initial?: number[];
+  showTabs?: boolean;
+}
+---
+
+<ReverseLabIsland client:visible {...Astro.props} />

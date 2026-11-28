@@ -1,0 +1,171 @@
+chapter: 1
+questions:
+  - id: Q-1-review-01
+    type: mc
+    objectives: [OBJ-1.1-3, OBJ-1.2-3]
+    qualitative: true
+    level: basic
+    prompt: 'איזו פעולה מהירה יותר משמעותית ברשימה מקושרת חד-כיוונית לעומת `List<T>` (מערך דינמי)?'
+    choices:
+      - text: 'הוספה והסרה בראש הרשימה (`AddFirst` / `RemoveFirst`) — $O(1)$ מול $O(n)$.'
+        correct: true
+        feedback: 'נכון! בראש הרשימה אין צורך להזיז אף איבר אחר.'
+      - text: 'גישה לאיבר ה-$k$ (`list[k]`).'
+        feedback: 'ב-`List<T>` זה $O(1)$ וברשימה מקושרת זה $O(k)$.'
+      - text: 'חיפוש בינארי ברשימה ממוינת.'
+        feedback: 'חיפוש בינארי דורש גישה לאמצע ב-$O(1)$, שאפשרית רק במערך.'
+      - text: 'סריקת כל האיברים תוך ניצול מטמון המעבד.'
+        feedback: 'הרציפות בזיכרון של `List<T>` עדיפה בהרבה למטמון המעבד.'
+
+  - id: Q-1-review-02
+    type: mc
+    objectives: [OBJ-1.2-1, OBJ-1.3-2]
+    qualitative: true
+    level: basic
+    prompt: 'מימשתם `Queue<T>` מעל רשימה מקושרת חד-כיוונית אבל שכחתם לשמור שדה `Tail`. מה תהיה הסיבוכיות של הכנסת $n$ איברים לתור בזה אחר זה?'
+    choices:
+      - text: '$O(n^2)$, כי כל `Enqueue` סורק מהראש עד הסוף ב-$O(k)$.'
+        correct: true
+        feedback: 'מדויק! סכום $1 + 2 + \dots + (n-1) = O(n^2)$ — ולכן שמירת `Tail` קריטית לתור.'
+      - text: '$O(n)$, כי `Enqueue` תמיד לוקח $O(1)$.'
+        misconception: MC-addlast-always-o1
+        feedback: 'בלי `Tail`, `Enqueue` בסוף לוקח $O(n)$ לכל פריט!'
+      - text: '$O(n \log n)$.'
+        feedback: 'סריקה ליניארית בכל הוספה נותנת סדרה חשבונית $O(n^2)$.'
+      - text: '$O(1)$.'
+        feedback: 'אפילו עם `Tail`, הכנסת $n$ איברים לוקחת $O(n)$.'
+
+  - id: Q-1-review-03
+    type: mc
+    objectives: [OBJ-1.1-2, OBJ-1.4-2]
+    level: basic
+    prompt: 'ברשימה `head -> [5] -> [8] -> null`, רוצים להוסיף `2` בראש. איזה קוד נכון?'
+    choices:
+      - text: '`head = new Node<int>(2, head);`'
+        correct: true
+        feedback: 'נקי ומדויק! הצומת החדש מצביע אל `head` הישן (`5`), ו-`head` מתעדכן להצביע אל `2`.'
+      - text: '`new Node<int>(2, head);` (בלי השמה חזרה ל-`head`).'
+        misconception: MC-head-not-updated
+        feedback: 'בלי עדכון `head`, המשתנה `head` ממשיך להצביע על `5` והצומת `2` אובד.'
+      - text: '`head.Next = new Node<int>(2);`'
+        feedback: 'זה מוחק את `8` ושם את `2` אחרי `5` במקום בראש.'
+      - text: '`head.Value = 2;`'
+        feedback: 'זה דורס את הערך `5` במקום להוסיף צומת חדש.'
+
+  - id: Q-1-review-04
+    type: mc
+    objectives: [OBJ-1.3-1, OBJ-1.4-1]
+    qualitative: true
+    level: mid
+    prompt: 'למה מחלקה ציבורית שמסתירה `Node<T>` עדיין יכולה לאפשר לקוד חיצוני להשתמש ב-`foreach`, `LINQ` (`Where`, `Select`, `ToList`)?'
+    choices:
+      - text: 'באמצעות מימוש `IEnumerable<T>` (למשל עם `yield return cur.Value;`) שחושף רק ערכים בלי לחשוף צמתים.'
+        correct: true
+        feedback: 'נכון! כך שומרים על כימוס מלא וגם נהנים מכל האקוסיסטם של C# ו-LINQ.'
+      - text: 'אי אפשר — `foreach` מחייב ש-`Node<T>` יהיה ציבורי.'
+        misconception: MC-expose-node
+        feedback: '`foreach` צריך רק `GetEnumerator()` שמחזיר `T`, לא `Node<T>`.'
+      - text: 'רק אם ממירים את הרשימה למערך בכל פעולה.'
+        feedback: '`yield return` רץ במעבר עצלני (lazy) ב-$O(1)$ זיכרון נוסף!'
+      - text: 'רק ברשימה דו-כיוונית.'
+        feedback: '`IEnumerable<T>` עובר קדימה בלבד ולכן עובד מצוין בחד-כיוונית.'
+
+  - id: Q-1-review-05
+    type: mc
+    objectives: [OBJ-1.4-3, OBJ-1.3-2]
+    level: mid
+    prompt: 'במחלקת `LinkedList<T>` השומרת `Head`, `Tail` ו-`Count`, מחקנו באמצעות `Remove(value)` את האיבר **האחרון** ברשימה (כשהיו 3 איברים). מה חייבים לעדכן מלבד `prev.Next = null`?'
+    choices:
+      - text: 'לעדכן `Tail = prev` ולהקטין `Count--`.'
+        correct: true
+        feedback: 'בול! אם שוכחים לעדכן `Tail = prev`, ההוספה הבאה ב-`AddLast` תתחבר לצומת שכבר נמחק.'
+      - text: 'מספיק לעדכן `Count--`, כי `Tail` מתעדכן אוטומטית.'
+        feedback: '`Tail` הוא הפניה רגילה — הוא לא מתעדכן מעצמו!'
+      - text: 'צריך לאפס גם `Head = null`.'
+        feedback: 'היו 3 איברים ונשארו 2 — `Head` לא השתנה.'
+      - text: 'צריך להפוך את כל הרשימה.'
+        feedback: 'אין צורך בהיפוך.'
+
+  - id: Q-1-review-06
+    type: mc
+    objectives: [OBJ-1.5-1, OBJ-1.5-2]
+    level: mid
+    prompt: 'הרצתם `ReverseInPlace` על `1 -> 2 -> 3 -> null`, ואז הדפסתם את ה-`head` **המקורי** (בלי לשמור את הערך שחזר מהפונקציה). מה יודפס?'
+    choices:
+      - text: '`1 -> null`, כי `head` המקורי עדיין מצביע לצומת `1` שהפך לזנב החדש.'
+        correct: true
+        feedback: 'תפיסה חדה מאוד! `ReverseInPlace` משנה את המצביעים במקום, ולכן `head` הישן הוא עכשיו הזנב (`1 -> null`), וחייבים לשמור `head = ReverseInPlace(head);`.'
+      - text: '`3 -> 2 -> 1 -> null`.'
+        misconception: MC-head-not-updated
+        feedback: 'הצומת `3` הוא הראש החדש, אבל המשתנה הישן `head` עדיין מצביע על `1`!'
+      - text: '`1 -> 2 -> 3 -> null`.'
+        feedback: 'ההפניות בתוך הצמתים כן התהפכו — לכן `1.Next` הוא כבר `null`.'
+      - text: '`null`.'
+        feedback: '`head` עדיין מצביע לאובייקט `1`.'
+
+  - id: Q-1-review-07
+    type: mc
+    objectives: [OBJ-1.2-2, OBJ-1.1-3]
+    qualitative: true
+    level: mid
+    prompt: 'ברשימה דו-כיוונית שמחזיקה `Head` ו-`Tail`, אילו פעולות לוקחות $O(1)$ לעומת $O(n)$?'
+    choices:
+      - text: '`AddFirst`, `AddLast`, `RemoveFirst`, `RemoveLast` וניתוק צומת נתון: $O(1)$; חיפוש לפי ערך או אינדקס: $O(n)$.'
+        correct: true
+        feedback: 'מושלם! היתרון הגדול של דו-כיוונית על פני חד-כיוונית הוא שגם `RemoveLast` וגם ניתוק צומת אמצעי נתון הם $O(1)$.'
+      - text: 'כל הפעולות כולל גישה לאינדקס $k$ הן $O(1)$.'
+        misconception: MC-contiguous
+        feedback: 'גם ברשימה דו-כיוונית אין זיכרון רציף ולכן גישה לאינדקס $k$ היא $O(n)$.'
+      - text: 'גם `RemoveLast` לוקח $O(n)$.'
+        feedback: 'בדו-כיוונית יש `Tail.Prev`, ולכן `RemoveLast` הוא $O(1)$.'
+      - text: 'רק `AddFirst` הוא $O(1)$.'
+        feedback: 'שני הקצוות הם $O(1)$.'
+
+  - id: Q-1-review-08
+    type: mc
+    objectives: [OBJ-1.4-1, OBJ-1.5-3]
+    level: exam
+    prompt: 'מה ההבדל המרכזי בסיבוכיות הזיכרון בין זיהוי מעגל בעזרת `HashSet<Node<T>>` (כמו ב-`ListToArrowString`) לבין אלגוריתם פלויד (`HasCycle`)?'
+    choices:
+      - text: '`HashSet` דורש זיכרון נוסף $O(n)$ (שומר כל צומת שביקרנו בו), ואילו אלגוריתם פלויד דורש זיכרון נוסף $O(1)$ (שני מצביעים בלבד).'
+        correct: true
+        feedback: 'מדויק! שניהם רצים בזמן $O(n)$, אבל פלויד חוסך לגמרי את זיכרון ה-`HashSet`.'
+      - text: 'פלויד רץ ב-$O(1)$ זמן ו-`HashSet` ב-$O(n^2)$.'
+        feedback: 'שני האלגוריתמים רצים בזמן $O(n)$.'
+      - text: '`HashSet` אינו מזהה מעגלים.'
+        feedback: '`HashSet` מזהה מעגלים מצוין (כך עובד `ListToArrowString` במחברת), רק בעלות זיכרון $O(n)$.'
+      - text: 'פלויד משנה את ההפניות של הרשימה בזמן הריצה.'
+        feedback: 'פלויד רק קורא את `Next` ולא משנה אף צומת.'
+
+  - id: Q-1-review-09
+    type: mc
+    objectives: [OBJ-1.5-1, OBJ-1.5-3]
+    level: exam
+    prompt: 'כיצד ניתן לבדוק האם רשימה מקושרת חד-כיוונית היא פלינדרום (למשל `1 -> 2 -> 3 -> 2 -> 1`) בזמן $O(n)$ ובזיכרון נוסף $O(1)$?'
+    choices:
+      - text: 'מוצאים את האמצע בעזרת `slow`/`fast`, הופכים את החצי השני במקום עם `ReverseInPlace`, ומשווים צומת-מול-צומת בין שני החצאים.'
+        correct: true
+        feedback: 'שילוב קלאסי של שתי טכניקות השיעור! (ואם רוצים להשאיר את הרשימה ללא שינוי, הופכים את החצי השני חזרה בסוף).'
+      - text: 'מעתיקים את כל הרשימה ל-`List<T>` ובודקים משני הצדדים.'
+        feedback: 'זה עובד ב-$O(n)$ זמן, אבל צורך $O(n)$ זיכרון נוסף במקום $O(1)$.'
+      - text: 'מריצים `HasCycle`.'
+        feedback: 'פלינדרום אינו קשור למעגל.'
+      - text: 'אי אפשר בפחות מ-$O(n^2)$ זמן.'
+        feedback: 'בעזרת `FindMiddle` + `ReverseInPlace` זה $O(n)$ זמן ו-$O(1)$ זיכרון.'
+
+  - id: Q-1-review-10
+    type: mc
+    objectives: [OBJ-1.3-3, OBJ-1.4-3]
+    level: exam
+    prompt: 'ברשימה `1 -> 2 -> 3 -> null`, מתכנת כתב בלולאת `Remove`: `while (cur != null) { if (cur.Value == v) cur = cur.Next; }` בלי לשמור `prev`. למה הצומת לא יימחק מהרשימה?'
+    choices:
+      - text: 'כי שינוי המשתנה המקומי `cur` רק מזיז את המצביע המקומי בלולאה, ולא משנה את השדה `Next` של הצומת הקודם שמצביע אליו.'
+        correct: true
+        feedback: 'מדויק! כדי להוציא צומת משרשרת, חייבים לשנות את שדה ה-`Next` של הצומת שלפניו (`prev.Next = cur.Next`).'
+      - text: 'כי `cur` הוא `readonly`.'
+        feedback: 'אפשר לשנות את `cur`, אבל זה לא משנה את השרשרת עצמה.'
+      - text: 'כי ב-C# אי אפשר למחוק איברים באמצע רשימה.'
+        feedback: 'אפשר בהחלט — בדיוק בעזרת `prev.Next = cur.Next`.'
+      - text: 'זה כן ימחק את הצומת.'
+        misconception: MC-head-not-updated
+        feedback: 'השרשרת בזיכרון נשארת ללא שינוי כלל.'

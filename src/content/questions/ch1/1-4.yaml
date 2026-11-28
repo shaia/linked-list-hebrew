@@ -1,0 +1,155 @@
+chapter: 1
+questions:
+  - id: Q-1.4-buildlist-tail
+    type: mc
+    objectives: [OBJ-1.4-1]
+    qualitative: true
+    level: basic
+    prompt: 'בפונקציה `BuildList<T>(IEnumerable<T> values)`, למה שומרים משתנה מקומי `tail` בזמן הבנייה?'
+    choices:
+      - text: 'כדי להוסיף כל ערך חדש בסוף ב-$O(1)$, כך שבניית כל הרשימה תיקח $O(n)$ במקום $O(n^2)$.'
+        correct: true
+        feedback: 'נכון! קריאה ל-`Append` בלי `tail` בכל איטרציה הייתה הופכת בניית רשימה ל-$O(n^2)$.'
+      - text: 'כי בלי `tail` אי אפשר להחזיר את `head`.'
+        feedback: '`head` נשמר בנפרד — `tail` נועד לביצועים ולנוחות החיבור בסוף.'
+      - text: 'כדי שהרשימה תיבנה בסדר הפוך.'
+        feedback: 'דווקא `PushFront` בונה בסדר הפוך; `tail` שומר על הסדר המקורי.'
+      - text: 'כדי לחסוך בזיכרון של `head`.'
+        feedback: 'שני המצביעים המקומיים עולים $O(1)$ זיכרון ונעלמים בסיום הפונקציה.'
+
+  - id: Q-1.4-cycle-print
+    type: mc
+    objectives: [OBJ-1.4-1]
+    qualitative: true
+    level: mid
+    prompt: 'ב-`ListToArrowString` מהמחברת, למה שומרים `seen = new HashSet<int>()` עם `RuntimeHelpers.GetHashCode(cur)` ולא עם `cur.Value`?'
+    choices:
+      - text: 'כדי לזהות חזרה לאותו **אובייקט צומת** (מעגל אמיתי), גם אם יש ברשימה שני צמתים שונים בעלי אותו `Value`.'
+        correct: true
+        feedback: 'מדויק! ברשימה `5 -> 5 -> null` אין מעגל אף שהערך `5` חוזר פעמיים.'
+      - text: 'כי אי אפשר לשמור `int` בתוך `HashSet`.'
+        feedback: 'להפך — `HashSet<int>` שומר מזהי זהות מספריים.'
+      - text: 'כדי למיין את הרשימה לפני ההדפסה.'
+        feedback: 'ההדפסה לא ממיינת — היא רק מגנה מפני לולאה אינסופית.'
+      - text: 'כי `cur.Value` תמיד `null`.'
+        feedback: '`cur.Value` מכיל את הנתון של הצומת.'
+
+  - id: Q-1.4-generic-node
+    type: mc
+    objectives: [OBJ-1.4-1]
+    level: basic
+    prompt: 'מה היתרון בהגדרת `public sealed class Node<T>` כטיפוס גנרי (`<T>`) במקום `Node` שמחזיק `object`?'
+    choices:
+      - text: 'בטיחות טיפוסים בזמן הידור (Compile-time type safety) וביצועים טובים יותר (בלי boxing ל-`int` וכו׳).'
+        correct: true
+        feedback: 'נכון! גנריות ב-C# מונעת שגיאות המרה בזמן ריצה וחוסכת boxing של טיפוסי ערך.'
+      - text: 'אפשר לשמור רק מספרים שלמים.'
+        feedback: 'להפך — אפשר לשמור כל טיפוס `T` (`int`, `string`, מחלקות וכו׳).'
+      - text: 'אין צורך במאפיין `Next`.'
+        feedback: 'עדיין צריך `Node<T>? Next`.'
+      - text: 'הצמתים הופכים רציפים בזיכרון.'
+        misconception: MC-contiguous
+        feedback: 'כל `Node<T>` הוא עדיין אובייקט מחלקה נפרד על ה-Heap.'
+
+  - id: Q-1.4-return-head
+    type: mc
+    objectives: [OBJ-1.4-2]
+    qualitative: true
+    level: basic
+    prompt: 'מתכנת כתב `PushFront(ops, 1);` בלי לכתוב `ops = PushFront(ops, 1);`. מה תהיה התוצאה?'
+    choices:
+      - text: 'המשתנה `ops` אצל הקורא לא מתעדכן, והצומת החדש `1` הולך לאיבוד!'
+        correct: true
+        feedback: 'בדיוק! ב-C# הפרמטר `head` מועבר by-value, ולכן חייבים לשמור את ההפניה החדשה המוחזרת.'
+      - text: '`ops` מתעדכן אוטומטית להצביע ל-`1`.'
+        misconception: MC-head-not-updated
+        feedback: 'העברת הפניה by-value מאפשרת לשנות שדות של האובייקט, אבל לא להחליף את המשתנה `ops` עצמו אצל הקורא.'
+      - text: 'הקוד לא יתקמפל.'
+        feedback: 'ב-C# מותר להתעלם מערך מוחזר של פונקציה — לכן זה באג שקט ומסוכן.'
+      - text: '`1` יתווסף בסוף הרשימה במקום בראש.'
+        feedback: 'הצומת החדש אמנם מצביע אל `ops`, אבל אף משתנה לא מצביע אליו.'
+
+  - id: Q-1.4-empty-append
+    type: mc
+    objectives: [OBJ-1.4-2]
+    qualitative: true
+    level: basic
+    prompt: 'בפונקציה `Append<T>(Node<T>? head, T value)`, מה יקרה אם נשכח את הבדיקה `if (head is null) return n;` ונקרא ל-`Append(null, 5)`?'
+    choices:
+      - text: 'הלולאה `while (cur.Next is not null)` תנסה לגשת ל-`cur.Next` כש-`cur` הוא `null` ותיזרק `NullReferenceException`.'
+        correct: true
+        feedback: 'נכון! רשימה ריקה היא תמיד מקרה הקצה הראשון שחייבים לבדוק.'
+      - text: 'הפונקציה תחזיר רשימה עם הצומת `5`.'
+        feedback: 'בלי הבדיקה, גישה ל-`cur.Next` תקרוס מיד.'
+      - text: 'הפונקציה תיכנס ללולאה אינסופית.'
+        feedback: 'היא תקרוס כבר בבדיקה הראשונה של תנאי הלולאה.'
+      - text: 'הקוד יחזיר `null` בשקט.'
+        feedback: 'גישה למאפיין על `null` ב-C# זורקת `NullReferenceException`.'
+
+  - id: Q-1.4-push-append-order
+    type: mc
+    objectives: [OBJ-1.4-2]
+    level: mid
+    prompt: 'מתחילים מ-`Node<int>? h = null;` ומריצים: `h = PushFront(h, 2); h = PushFront(h, 1); h = Append(h, 3);`. מה הרשימה שתתקבל?'
+    choices:
+      - text: '`1 -> 2 -> 3 -> null`'
+        correct: true
+        feedback: 'נכון! קודם `2`, אחר כך `1` לפניו (`1 -> 2`), ואז `3` בסוף (`1 -> 2 -> 3`).'
+      - text: '`2 -> 1 -> 3 -> null`'
+        feedback: '`PushFront(h, 1)` שם את `1` **לפני** `2`.'
+      - text: '`3 -> 1 -> 2 -> null`'
+        feedback: '`Append` מוסיף לזנב, לא לראש.'
+      - text: '`3 -> 2 -> 1 -> null`'
+        feedback: 'רק שני הראשונים נדחפו לראש.'
+
+  - id: Q-1.4-remove-cases
+    type: mc
+    objectives: [OBJ-1.4-3]
+    qualitative: true
+    level: mid
+    prompt: 'אילו 4 מקרים מטופלים במפורש בפונקציה `RemoveFirst<T>(Node<T>? head, T value)`?'
+    choices:
+      - text: 'רשימה ריקה, הערך נמצא בראש (`head`), הערך נמצא באמצע/זנב (`prev.Next = cur.Next`), והערך לא נמצא כלל.'
+        correct: true
+        feedback: 'מצוין! אלה בדיוק ארבעת המסלולים שמבטיחים שהפונקציה לא תקרוס ולא תאבד צמתים.'
+      - text: 'רק רשימה ריקה ואיבר אמצעי.'
+        feedback: 'אם לא מטפלים בנפרד בראש הרשימה, אין `prev` לפני `head`!'
+      - text: 'רק מחיקה בראש ומחיקה בזנב.'
+        feedback: 'צריך לטפל גם ברשימה ריקה ובערך שלא קיים.'
+      - text: 'מספיק `while (cur != null)` אחד בלי לטפל ב-`head`.'
+        misconception: MC-head-not-updated
+        feedback: 'בלי צומת דמה (dummy), אי אפשר למחוק את `head` בלי לעדכן ולהחזיר את `head.Next`.'
+
+  - id: Q-1.4-remove-duplicates
+    type: mc
+    objectives: [OBJ-1.4-3]
+    level: mid
+    prompt: 'על הרשימה `5 -> 3 -> 5 -> 8 -> null`, קראנו `head = RemoveFirst(head, 5)`. מה תכיל הרשימה אחרי הקריאה?'
+    choices:
+      - text: '`3 -> 5 -> 8 -> null`'
+        correct: true
+        feedback: 'נכון! `RemoveFirst` מסירה רק את **המופע הראשון** (שהוא הראש) ומחזירה `head.Next`.'
+      - text: '`3 -> 8 -> null`'
+        feedback: 'הפונקציה חוזרת מיד אחרי המופע הראשון ולא מוחקת את ה-`5` השני.'
+      - text: '`5 -> 3 -> 8 -> null`'
+        feedback: 'הבדיקה הראשונה היא על `head`, ולכן ה-`5` הראשון הוא שנמחק.'
+      - text: '`5 -> 3 -> 5 -> 8 -> null`'
+        misconception: MC-head-not-updated
+        feedback: 'שמרנו את התוצאה חזרה ל-`head = ...`, ולכן הראש כן מתעדכן.'
+
+  - id: Q-1.4-equality-comparer
+    type: mc
+    objectives: [OBJ-1.4-3]
+    qualitative: true
+    level: exam
+    prompt: 'מדוע במימוש גנרי ב-C# כותבים `EqualityComparer<T>.Default.Equals(cur.Value, value)` ולא `cur.Value.Equals(value)`?'
+    choices:
+      - text: 'כי אם `cur.Value` הוא `null` (עבור טיפוס הפניה כמו `string?`), קריאה ל-`cur.Value.Equals(...)` תזרוק `NullReferenceException`, ואילו `EqualityComparer<T>.Default.Equals` בטוח מול `null`.'
+        correct: true
+        feedback: 'חד ומדויק! וגם עבור טיפוסי ערך הוא נמנע מ-boxing מיותר.'
+      - text: 'כי `Equals` לא קיים ב-C#.'
+        feedback: '`Equals` קיים על כל `object`, אבל אינו בטוח כשהאובייקט השמאלי הוא `null`.'
+      - text: 'כי `EqualityComparer` עובד רק על `int`.'
+        feedback: 'הוא עובד על כל טיפוס גנרי `T`.'
+      - text: 'כי `EqualityComparer` הופך את החיפוש ל-$O(1)$.'
+        feedback: 'זה עדיין מעבר של $O(n)$, רק בטוח ונקי יותר.'

@@ -1,0 +1,166 @@
+---
+/**
+ * Cover illustration: a linked list mid-reversal, drawn in the living-book palette.
+ * Nodes 1 -> 2 -> 3 -> 4 -> 5 -> null with prev, curr and next pointers and a reversed edge.
+ */
+const W = 640;
+const H = 380;
+const nodes = [
+  { val: '1', x: 34, role: 'rev' },
+  { val: '2', x: 146, role: 'prev' },
+  { val: '3', x: 258, role: 'curr' },
+  { val: '4', x: 370, role: 'next' },
+  { val: '5', x: 482, role: 'rest' },
+];
+const y = 175;
+const nw = 74;
+const nh = 46;
+const midY = y + nh / 2;
+---
+
+<svg
+  class="cover-art"
+  viewBox={`0 0 ${W} ${H}`}
+  role="img"
+  aria-label="איור של רשימה מקושרת באמצע היפוך במקום: צמתים 1 ו-2 כבר מצביעים אחורה, curr מצביע על 3 ו-next שומר את 4 כדי לא לאבד את שאר הרשימה"
+>
+  <defs>
+    <marker id="ca-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--ink-2)" />
+    </marker>
+    <marker id="ca-arr-rev" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--accent)" />
+    </marker>
+    <marker id="ca-arr-ptr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--hand)" />
+    </marker>
+  </defs>
+
+  {/* null on left (for reversed tail) and right */}
+  <text class="null-lbl" x="18" y={midY + 6} text-anchor="middle">null</text>
+  <text class="null-lbl" x="606" y={midY + 6} text-anchor="middle">null</text>
+
+  {/* reversed edges (curved underneath, accent) */}
+  <path class="edge-rev" d={`M ${nodes[0].x + 12} ${y + nh} C ${nodes[0].x - 8} ${y + nh + 44}, 30 ${y + nh + 44}, 18 ${midY + 14}`} marker-end="url(#ca-arr-rev)" />
+  <path class="edge-rev" d={`M ${nodes[1].x + 14} ${y + nh} C ${nodes[1].x - 10} ${y + nh + 44}, ${nodes[0].x + nw + 10} ${y + nh + 44}, ${nodes[0].x + nw - 12} ${y + nh + 2}`} marker-end="url(#ca-arr-rev)" />
+
+  {/* active flipping edge: curr.Next = prev (dashed preview) */}
+  <path class="edge-flip" d={`M ${nodes[2].x + 14} ${y + nh} C ${nodes[2].x - 10} ${y + nh + 52}, ${nodes[1].x + nw + 10} ${y + nh + 52}, ${nodes[1].x + nw - 12} ${y + nh + 2}`} marker-end="url(#ca-arr-rev)" />
+
+  {/* forward edges */}
+  <line class="edge-fwd" x1={nodes[2].x + nw} y1={midY} x2={nodes[3].x - 4} y2={midY} marker-end="url(#ca-arr)" />
+  <line class="edge-fwd" x1={nodes[3].x + nw} y1={midY} x2={nodes[4].x - 4} y2={midY} marker-end="url(#ca-arr)" />
+  <line class="edge-fwd" x1={nodes[4].x + nw} y1={midY} x2={582} y2={midY} marker-end="url(#ca-arr)" />
+
+  {/* nodes: value cell + next pointer cell */}
+  <g class="nodes">
+    {nodes.map((nd, i) => (
+      <g class={`node node-${nd.role}`} style={`--i:${i + 1}`}>
+        <rect x={nd.x} y={y} width={nw} height={nh} rx="10" />
+        <line class="split" x1={nd.x + nw - 22} y1={y} x2={nd.x + nw - 22} y2={y + nh} />
+        <circle class="dot" cx={nd.x + nw - 11} cy={midY} r="3.2" />
+        <text class="val" x={nd.x + (nw - 22) / 2} y={midY + 6} text-anchor="middle">{nd.val}</text>
+      </g>
+    ))}
+  </g>
+
+  {/* pointer labels above */}
+  <g class="ptrs">
+    <text class="ptr ptr-prev" x={nodes[1].x + nw / 2} y={y - 54} text-anchor="middle">prev</text>
+    <line class="ptr-line ptr-prev-line" x1={nodes[1].x + nw / 2} y1={y - 44} x2={nodes[1].x + nw / 2} y2={y - 8} marker-end="url(#ca-arr-ptr)" />
+
+    <text class="ptr ptr-curr" x={nodes[2].x + nw / 2} y={y - 54} text-anchor="middle">curr</text>
+    <line class="ptr-line ptr-curr-line" x1={nodes[2].x + nw / 2} y1={y - 44} x2={nodes[2].x + nw / 2} y2={y - 8} marker-end="url(#ca-arr-ptr)" />
+
+    <text class="ptr ptr-next" x={nodes[3].x + nw / 2} y={y - 54} text-anchor="middle">next</text>
+    <line class="ptr-line ptr-next-line" x1={nodes[3].x + nw / 2} y1={y - 44} x2={nodes[3].x + nw / 2} y2={y - 8} marker-end="url(#ca-arr-ptr)" />
+  </g>
+
+  {/* caption annotation in monospace */}
+  <text class="code-note" x={W / 2} y={325} text-anchor="middle">
+    next = curr.Next;  curr.Next = prev;  prev = curr;  curr = next;
+  </text>
+</svg>
+
+<style>
+  .cover-art {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    direction: ltr;
+  }
+  .node {
+    animation: pop 0.45s cubic-bezier(0.3, 0.6, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 80ms);
+  }
+  .node rect {
+    fill: var(--paper);
+    stroke: var(--ink);
+    stroke-width: 1.8;
+  }
+  .node-prev rect {
+    fill: color-mix(in srgb, var(--accent) 14%, var(--paper));
+    stroke: var(--accent);
+  }
+  .node-curr rect {
+    fill: color-mix(in srgb, var(--delta) 18%, var(--paper));
+    stroke: var(--delta);
+    stroke-width: 2.2;
+  }
+  .node-next rect {
+    fill: color-mix(in srgb, var(--limit) 16%, var(--paper));
+    stroke: var(--limit);
+  }
+  .split {
+    stroke: var(--rule);
+    stroke-width: 1.2;
+  }
+  .dot {
+    fill: var(--ink-2);
+  }
+  .val {
+    font: 700 18px var(--font-ui);
+    fill: var(--ink);
+  }
+  .null-lbl {
+    font: 600 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    fill: var(--ink-3);
+  }
+  .edge-fwd {
+    stroke: var(--ink-2);
+    stroke-width: 2;
+    fill: none;
+  }
+  .edge-rev {
+    stroke: var(--accent);
+    stroke-width: 2.2;
+    fill: none;
+  }
+  .edge-flip {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-dasharray: 5 4;
+    fill: none;
+    opacity: 0.75;
+  }
+  .ptr {
+    font: 700 14px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .ptr-prev { fill: var(--accent); }
+  .ptr-curr { fill: var(--delta); }
+  .ptr-next { fill: var(--limit); }
+  .ptr-line {
+    stroke: var(--hand);
+    stroke-width: 1.6;
+  }
+  .code-note {
+    font: 500 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    fill: var(--ink-2);
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+</style>

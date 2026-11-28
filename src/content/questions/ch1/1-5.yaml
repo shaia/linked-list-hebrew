@@ -1,0 +1,152 @@
+chapter: 1
+questions:
+  - id: Q-1.5-order-of-lines
+    type: mc
+    objectives: [OBJ-1.5-1]
+    qualitative: true
+    level: basic
+    prompt: 'מה יקרה בהיפוך רשימה `1 -> 2 -> 3 -> null` אם נכתוב `curr.Next = prev;` **לפני** `var next = curr.Next;`?'
+    choices:
+      - text: 'ההפניה לצומת `2` תידרס ותאבד; `next` יקבל את `prev` (`null`) והלולאה תיעצר אחרי צומת אחד בלבד!'
+        correct: true
+        feedback: 'נכון! שמירת `var next = curr.Next;` חייבת לבוא לפני שינוי `curr.Next`.'
+      - text: 'הרשימה תתהפך כרגיל, הסדר של שתי השורות לא משנה.'
+        misconception: MC-reverse-lose-next
+        feedback: 'ברגע שדורסים את `curr.Next`, הקשר לשאר הרשימה נעלם!'
+      - text: 'הרשימה תישאר זהה לחלוטין `1 -> 2 -> 3`.'
+        feedback: 'דווקא `1.Next` יהפוך ל-`null` ו-`2 -> 3` ינותקו.'
+      - text: 'תיזרק חריגת `StackOverflowException`.'
+        feedback: 'אין כאן רקורסיה כלל.'
+
+  - id: Q-1.5-trace-mid
+    type: mc
+    objectives: [OBJ-1.5-1]
+    level: mid
+    prompt: 'בהיפוך `10 -> 20 -> 30 -> 40 -> null`, מיד אחרי שהסתיימה האיטרציה השנייה (טיפלנו ב-`10` וב-`20`), על מה מצביעים `prev` ו-`curr`?'
+    choices:
+      - text: '`prev` מצביע על `20` (ומאחוריו `20 -> 10 -> null`), ו-`curr` מצביע על `30` (ואחריו `30 -> 40 -> null`).'
+        correct: true
+        feedback: 'בול! זה בדיוק האינווריאנט של הלולאה: החלק של `prev` הפוך, והחלק של `curr` עדיין קדימה.'
+      - text: '`prev` על `10` ו-`curr` על `20`.'
+        feedback: 'זה המצב אחרי האיטרציה הראשונה, לא השנייה.'
+      - text: '`prev` על `30` ו-`curr` על `40`.'
+        feedback: 'זה המצב אחרי האיטרציה השלישית.'
+      - text: '`prev` על `40` ו-`curr` הוא `null`.'
+        feedback: 'זה מצב הסיום אחרי 4 איטרציות.'
+
+  - id: Q-1.5-return-value
+    type: mc
+    objectives: [OBJ-1.5-1]
+    qualitative: true
+    level: basic
+    prompt: 'בסיום הלולאה `while (curr is not null)` של `ReverseInPlace`, מה מחזירים ולמה?'
+    choices:
+      - text: 'מחזירים `prev`, כי `curr` כבר הגיע ל-`null` ו-`prev` עומד על הצומת האחרון של הרשימה המקורית — שהוא הראש החדש.'
+        correct: true
+        feedback: 'נכון! גם במקרה של רשימה ריקה (`head == null`), `prev` נשאר `null` וחוזר נכון.'
+      - text: 'מחזירים `curr`, כי הוא הראש החדש.'
+        feedback: 'הלולאה נעצרת רק כאשר `curr` הוא `null`!'
+      - text: 'מחזירים `head`, כי ההפניה שלו התעדכנה אוטומטית.'
+        feedback: '`head` עדיין מצביע לצומת הראשון המקורי, שהפך עכשיו לזנב!'
+      - text: 'מחזירים `next`.'
+        feedback: '`next` הוא משתנה מקומי בתוך הלולאה וגם הוא `null` בסוף.'
+
+  - id: Q-1.5-complexity
+    type: mc
+    objectives: [OBJ-1.5-2]
+    qualitative: true
+    level: basic
+    prompt: 'מהי סיבוכיות הזמן ומהי סיבוכיות הזיכרון הנוסף של `ReverseInPlace` האיטרטיבי?'
+    choices:
+      - text: 'זמן $O(n)$ (עוברים על כל צומת פעם אחת), זיכרון נוסף $O(1)$ (רק 3 משתני הפניה).'
+        correct: true
+        feedback: 'נכון! זו הסיבה שהוא נקרא היפוך **במקום** (In-Place).'
+      - text: 'זמן $O(n)$, זיכרון נוסף $O(n)$.'
+        feedback: 'זיכרון $O(n)$ מתאים להיפוך רקורסיבי (מחסנית הקריאות) או לבניית רשימה חדשה, לא לגרסה האיטרטיבית.'
+      - text: 'זמן $O(1)$, זיכרון נוסף $O(1)$.'
+        feedback: 'חייבים להפוך כל אחד מ-$n$ המצביעים, ולכן אי אפשר לרדת מ-$O(n)$ זמן.'
+      - text: 'זמן $O(n^2)$, זיכרון נוסף $O(1)$.'
+        feedback: 'יש רק לולאה אחת שמקדמת `curr` צעד אחד בכל פעם.'
+
+  - id: Q-1.5-swap-advance
+    type: mc
+    objectives: [OBJ-1.5-2]
+    level: mid
+    prompt: 'מה יקרה אם בשתי השורות האחרונות של הלולאה נהפוך את הסדר ונכתוב `curr = next;` לפני `prev = curr;`?'
+    choices:
+      - text: '`prev` יקבל את הערך החדש של `curr` (כלומר `next`), ומיד באיטרציה הבאה `curr.Next = prev` יגרום לצומת להצביע אל עצמו (מעגל!).'
+        correct: true
+        feedback: 'חד מאוד! סדר הקידום קריטי: קודם שומרים את `curr` הישן לתוך `prev`, ורק אחר כך מקדמים את `curr`.'
+      - text: 'שום דבר רע — שתי השורות מתחלפות בחופשיות.'
+        misconception: MC-reverse-lose-next
+        feedback: '`prev = curr` קורא את `curr`, ולכן שינוי `curr` לפניו הורס את האלגוריתם.'
+      - text: 'הרשימה תתהפך פעמיים.'
+        feedback: 'לא — נוצר מעגל עצמי כבר בצומת השני.'
+      - text: 'הקוד לא יתקמפל.'
+        feedback: 'הקוד מתקמפל מצוין ויוצר באג זמן-ריצה.'
+
+  - id: Q-1.5-single-node
+    type: mc
+    objectives: [OBJ-1.5-2]
+    level: basic
+    prompt: 'האם `ReverseInPlace` עובד נכון על רשימה ריקה (`null`) ועל רשימה עם צומת יחיד (`42 -> null`) בלי תנאי `if` מיוחדים?'
+    choices:
+      - text: 'כן: לרשימה ריקה הלולאה לא רצה וחוזר `null`; לצומת יחיד מתבצעת איטרציה אחת וחוזר `42 -> null`.'
+        correct: true
+        feedback: 'נכון! זה היופי של הניסוח הנקי עם `prev = null` ו-`curr = head`.'
+      - text: 'לא — עבור רשימה ריקה תיזרק חריגה.'
+        feedback: 'התנאי `while (curr is not null)` מגן לחלוטין על `head == null`.'
+      - text: 'לא — עבור צומת יחיד ייווצר מעגל.'
+        feedback: 'בצומת יחיד `prev` הוא `null`, לכן `curr.Next = prev` משאיר `42 -> null`.'
+      - text: 'עובד רק מ-3 צמתים ומעלה.'
+        feedback: 'הוא עובד לכל $n \ge 0$.'
+
+  - id: Q-1.5-middle-how
+    type: mc
+    objectives: [OBJ-1.5-3]
+    qualitative: true
+    level: basic
+    prompt: 'כיצד טכניקת `slow` / `fast` מוצאת את אמצע הרשימה במעבר אחד?'
+    choices:
+      - text: '`slow` זז צעד אחד בכל איטרציה ו-`fast` זז שני צעדים; כש-`fast` מגיע לסוף הרשימה, `slow` עבר חצי מהדרך ונמצא באמצע.'
+        correct: true
+        feedback: 'נכון! זמן $O(n)$ וזיכרון $O(1)$, בלי צורך לספור קודם את אורך הרשימה.'
+      - text: '`slow` זז מהסוף להתחלה ו-`fast` מההתחלה לסוף.'
+        feedback: 'ברשימה חד-כיוונית אי אפשר לנוע מהסוף להתחלה.'
+      - text: 'שומרים את כל הצמתים במערך ולוקחים את אינדקס `n / 2`.'
+        feedback: 'זה דורש זיכרון $O(n)$, בעוד `slow`/`fast` דורש $O(1)$.'
+      - text: '`fast` מתקדם 10 צעדים בכל פעם.'
+        feedback: 'יחס המהירויות חייב להיות $2:1$ כדי לעצור בדיוק בחצי.'
+
+  - id: Q-1.5-floyd-equality
+    type: mc
+    objectives: [OBJ-1.5-3]
+    qualitative: true
+    level: mid
+    prompt: 'באלגוריתם פלויד לזיהוי מעגל (`HasCycle`), מהו התנאי הנכון לבדיקת מפגש בין `slow` ל-`fast`?'
+    choices:
+      - text: '`ReferenceEquals(slow, fast)` (שניהם מצביעים בדיוק לאותו אובייקט צומת בזיכרון).'
+        correct: true
+        feedback: 'בדיוק! מעגל הוא חזרה לאותו צומת, לא לשני צמתים שונים עם אותו ערך.'
+      - text: '`slow.Value.Equals(fast.Value)`.'
+        feedback: 'אם יש שני צמתים שונים עם הערך `5`, התנאי הזה יזהה בטעות מעגל שלא קיים!'
+      - text: '`slow.Next is null`.'
+        feedback: 'אם `Next` הוא `null` אז אין מעגל כלל.'
+      - text: 'מונה של יותר מ-100 צעדים.'
+        feedback: 'רשימה תקינה יכולה להכיל מיליוני צמתים בלי מעגל.'
+
+  - id: Q-1.5-floyd-why-meet
+    type: mc
+    objectives: [OBJ-1.5-3]
+    level: exam
+    prompt: 'מדוע באלגוריתם פלויד (`slow` מתקדם $+1$, `fast` מתקדם $+2$), אם קיים מעגל הם **בהכרח** ייפגשו ולא ידלגו זה מעל זה?'
+    choices:
+      - text: 'ברגע ששניהם בתוך המעגל, המרחק מ-`fast` ל-`slow` קטן בדיוק ב-$1$ בכל צעד ($2 - 1 = 1$), ולכן הוא חייב להגיע ל-$0$ בלי לדלג.'
+        correct: true
+        feedback: 'הוכחה אלגנטית! מכיוון שההפרש יורד ב-1 בכל סיבוב, `fast` לא יכול "לקפוץ מעל" `slow`.'
+      - text: 'כי `fast` נעצר ומחכה ל-`slow` בראש המעגל.'
+        feedback: 'שני המצביעים ממשיכים לנוע בכל איטרציה.'
+      - text: 'הם לא בהכרח נפגשים אם אורך המעגל זוגי.'
+        feedback: 'הם תמיד נפגשים — גם לאורך זוגי וגם לאי-זוגי, כי הפער קטן ב-1 בכל צעד.'
+      - text: 'כי `HashSet` עוצר אותם.'
+        feedback: 'אלגוריתם פלויד אינו משתמש ב-`HashSet` ולכן זיכרון העזר שלו הוא $O(1)$.'
