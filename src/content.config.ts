@@ -21,7 +21,14 @@ export * from './lib/schemas';
  */
 function yamlDir(dir: string) {
   return async () => {
-    const files = (await readdir(dir)).filter((f) => f.endsWith('.yaml')).sort();
+    let rawFiles: string[];
+    try {
+      rawFiles = await readdir(dir);
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw e;
+    }
+    const files = rawFiles.filter((f) => f.endsWith('.yaml')).sort();
     const seen = new Map<string, string>();
     const entries: { id: string }[] = [];
     for (const f of files) {
@@ -43,7 +50,14 @@ const glossary = defineCollection({ loader: yamlDir('src/content/glossary'), sch
 const videos = defineCollection({ loader: yamlDir('src/content/videos'), schema: videoSchema });
 const workbook = defineCollection({
   loader: async () => {
-    const files = (await readdir('src/content/workbook')).filter((f) => f.endsWith('.yaml')).sort();
+    let rawFiles: string[];
+    try {
+      rawFiles = await readdir('src/content/workbook');
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === 'ENOENT') return [];
+      throw e;
+    }
+    const files = rawFiles.filter((f) => f.endsWith('.yaml')).sort();
     const out: { id: string }[] = [];
     for (const f of files) {
       const data = parse(await readFile(`src/content/workbook/${f}`, 'utf8')) as Record<string, unknown>;
