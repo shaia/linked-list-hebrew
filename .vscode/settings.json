@@ -1,0 +1,7 @@
+{
+  "workbench.editorAssociations": {
+    "*.ipynb": "jupyter-notebook"
+  },
+  "editor.rtlTextDirection": true,
+  "notebook.output.wordWrap": true
+}
