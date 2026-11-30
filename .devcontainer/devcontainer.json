@@ -1,24 +1,23 @@
 {
   "name": "רשימות מקושרות ב-C# — מעבדת Jupyter",
-  "image": "mcr.microsoft.com/devcontainers/dotnet:8.0",
+  "image": "mcr.microsoft.com/devcontainers/dotnet:9.0",
   "customizations": {
     "vscode": {
       "extensions": [
+        "ms-toolsai.jupyter",
         "ms-dotnettools.dotnet-interactive-vscode",
-        "ms-dotnettools.csharp",
-        "ms-toolsai.jupyter"
+        "ms-dotnettools.csharp"
       ],
       "settings": {
+        "workbench.editorAssociations": {
+          "*.ipynb": "jupyter-notebook"
+        },
         "editor.rtlTextDirection": true,
         "notebook.output.wordWrap": true
       }
-    },
-    "codespaces": {
-      "openFiles": [
-        "linked_lists_csharp_notebook_he.ipynb"
-      ]
     }
   },
   "forwardPorts": [4321],
-  "postCreateCommand": "dotnet --info"
+  "postCreateCommand": "dotnet --info && (dotnet tool update -g Microsoft.dotnet-interactive || true)",
+  "postAttachCommand": "sleep 4 && code linked_lists_csharp_notebook_he.ipynb"
 }
