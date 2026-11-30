@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import { subscribeSteps } from '~/ui/steps';
 import { motionAllowed } from '~/progress/settings';
-import { createReverseTrace, createSlowFastTrace } from './linked-list-model';
+import { createBuggyReverseTrace, createReverseTrace, createSlowFastTrace } from './linked-list-model';
 import './sim.css';
 
 export type AlgoMode = 'reverse' | 'middle' | 'cycle';
@@ -20,6 +20,27 @@ const REVERSE_CODE = [
   'curr = next;          // 4. קידום curr',
 ];
 
+const BUGGY_REVERSE_CODE = [
+  'curr.Next = prev;     // 1. ⚠️ באג! דורס את curr.Next לפני השמירה',
+  'var next = curr.Next; // 2. ⚠️ קורא את הערך הדרוס (null)!',
+  'prev = curr;          // 3. קידום prev',
+  'curr = next;          // 4. curr הופך ל-null מיד!',
+];
+
+const MIDDLE_CODE = [
+  'var slow = head; var fast = head;          // אתחול בראש',
+  'while (fast is not null && fast.Next is not null)',
+  '    slow = slow!.Next; fast = fast.Next.Next; // +1 מול +2',
+  'return slow;                               // slow עומד באמצע!',
+];
+
+const CYCLE_CODE = [
+  'var slow = head; var fast = head;          // אתחול בראש',
+  'while (fast is not null && fast.Next is not null)',
+  '    slow = slow!.Next; fast = fast.Next.Next; // +1 מול +2',
+  '    if (ReferenceEquals(slow, fast)) return true; // אחרת false',
+];
+
 export default function ReverseLab({
   id,
   mode: initialMode = 'reverse',
@@ -29,11 +50,15 @@ export default function ReverseLab({
   const [mode, setMode] = useState<AlgoMode>(initialMode);
   const [values, setValues] = useState<number[]>(initial);
   const [hasCycleEdge, setHasCycleEdge] = useState<boolean>(true);
+  const [buggyOrder, setBuggyOrder] = useState<boolean>(false);
   const [frameIdx, setFrameIdx] = useState<number>(0);
   const [playing, setPlaying] = useState<boolean>(false);
   const [speedMs, setSpeedMs] = useState<number>(750);
 
-  const reverseFrames = useMemo(() => createReverseTrace(values), [values]);
+  const reverseFrames = useMemo(
+    () => (buggyOrder ? createBuggyReverseTrace(values) : createReverseTrace(values)),
+    [values, buggyOrder],
+  );
   const sfFrames = useMemo(
     () => createSlowFastTrace(values, mode === 'cycle' && hasCycleEdge && values.length >= 3 ? 1 : null),
     [values, mode, hasCycleEdge],
@@ -181,7 +206,21 @@ export default function ReverseLab({
         <button type="button" class="ll-btn" onClick={() => applyPreset([1, 2, 3, 4, 5])}>[1,2,3,4,5]</button>
         <button type="button" class="ll-btn" onClick={() => applyPreset([10, 20, 30, 40])}>[10,20,30,40]</button>
         {mode === 'reverse' && (
-          <button type="button" class="ll-btn" onClick={() => applyPreset([42])}>[42] (צומת יחיד)</button>
+          <>
+            <button type="button" class="ll-btn" onClick={() => applyPreset([42])}>[42] (צומת יחיד)</button>
+            <label class="ll-toggle">
+              <input
+                type="checkbox"
+                checked={buggyOrder}
+                onChange={(e) => {
+                  setPlaying(false);
+                  setBuggyOrder((e.target as HTMLInputElement).checked);
+                  setFrameIdx(0);
+                }}
+              />
+              הדמיית באג (הפיכת שורות 1–2)
+            </label>
+          </>
         )}
         {mode === 'cycle' && (
           <label class="ll-toggle">
@@ -220,7 +259,7 @@ export default function ReverseLab({
               const ni = rFrame.next[i];
               const xi = startX + i * gap;
               if (ni === -1) {
-                if (i === 0 && rFrame.step > 1) {
+                if (i === 0 && (rFrame.step > 1 || (buggyOrder && rFrame.step >= 1))) {
                   // reversed head points left to null
                   return (
                     <g key={`e-${i}`}>
@@ -435,10 +474,18 @@ export default function ReverseLab({
         )}
       </div>
 
-      {mode === 'reverse' && (
+      {mode === 'reverse' ? (
         <div class="ll-code-trace" aria-label="מעקב שורות קוד ההיפוך">
-          {REVERSE_CODE.map((line, idx) => (
+          {(buggyOrder ? BUGGY_REVERSE_CODE : REVERSE_CODE).map((line, idx) => (
             <div key={idx} class={`ll-code-line ${rFrame.codeLine === idx + 1 ? 'active' : ''}`}>
+              {line}
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div class="ll-code-trace" aria-label="מעקב שורות קוד Slow ו-Fast">
+          {(mode === 'middle' ? MIDDLE_CODE : CYCLE_CODE).map((line, idx) => (
+            <div key={idx} class={`ll-code-line ${sFrame.codeLine === idx ? 'active' : ''}`}>
               {line}
             </div>
           ))}

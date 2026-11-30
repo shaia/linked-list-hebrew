@@ -53,5 +53,32 @@ const fullTitle = title === siteName ? title : `${title} · ${siteName}`;
     <main id="main">
       <slot />
     </main>
+    <script>
+      document.querySelectorAll<HTMLPreElement>('.lesson pre, .platform pre').forEach((pre) => {
+        if (pre.querySelector('.code-copy-btn')) return;
+        const code = pre.querySelector('code');
+        const text = (code?.textContent ?? pre.textContent ?? '').trim();
+        if (!text) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'code-copy-btn';
+        btn.textContent = 'העתק';
+        btn.setAttribute('aria-label', 'העתקת קטע הקוד');
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.dataset.copied = '1';
+            btn.textContent = 'הועתק ✓';
+            window.setTimeout(() => {
+              btn.dataset.copied = '0';
+              btn.textContent = 'העתק';
+            }, 1600);
+          } catch {
+            btn.textContent = 'שגיאה בהעתקה';
+          }
+        });
+        pre.appendChild(btn);
+      });
+    </script>
   </body>
 </html>

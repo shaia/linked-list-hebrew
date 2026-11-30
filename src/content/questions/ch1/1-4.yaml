@@ -153,3 +153,23 @@ questions:
         feedback: 'הוא עובד על כל טיפוס גנרי `T`.'
       - text: 'כי `EqualityComparer` הופך את החיפוש ל-$O(1)$.'
         feedback: 'זה עדיין מעבר של $O(n)$, רק בטוח ונקי יותר.'
+
+  - id: Q-1.4-insert-after-rank
+    type: rank
+    objectives: [OBJ-1.4-2]
+    level: mid
+    prompt: 'רוצים להכניס צומת חדש עם הערך `99` מיד **אחרי** צומת קיים `cur` (כך שהמשך הרשימה `cur.Next` לא יאבד). סדרו את שלוש שורות הקוד בסדר הביצוע הנכון:'
+    help: 'סדרו מלמעלה למטה — השורה הראשונה שרצה בראש הרשימה:'
+    hints:
+      - 'קודם יוצרים את הצומת החדש, ורק אחר כך מחברים אותו.'
+      - 'זכרו את כלל הזהב: קודם מחברים את הצומת החדש להמשך הקיים, ורק אז משנים את `cur.Next`!'
+    items:
+      - id: alloc
+        label: '`var n = new Node<int>(99);`'
+      - id: link-next
+        label: '`n.Next = cur.Next;`'
+      - id: link-cur
+        label: '`cur.Next = n;`'
+    order: [alloc, link-next, link-cur]
+    correctFeedback: 'מצוין! קודם שומרים את המשך השרשרת ב-`n.Next`, ורק אחר כך מפנים את `cur.Next` אל `n`.'
+    wrongFeedback: 'בדקו שלא דרסתם את `cur.Next` לפני שחיברתם את `n.Next` להמשך הרשימה (אחרת `n.Next = cur.Next` ייצור מעגל עצמי!).'

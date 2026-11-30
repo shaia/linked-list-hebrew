@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  createBuggyReverseTrace,
   createReverseTrace,
   createSlowFastTrace,
   makeHeapNodes,
@@ -7,6 +8,7 @@ import {
   simPushFront,
   simRemoveFirst,
 } from '../../src/sims/linked-list-model';
+import { tex } from '../../src/lib/tex';
 
 describe('linked-list-model operations', () => {
   it('PushFront inserts at head in O(1) with 1 hop', () => {
@@ -87,5 +89,31 @@ describe('createSlowFastTrace', () => {
 
     const acyclic = createSlowFastTrace([1, 2, 3, 4, 5], null);
     expect(acyclic[acyclic.length - 1].foundCycle).toBe(false);
+    expect(acyclic[acyclic.length - 1].codeLine).toBe(3);
+  });
+});
+
+describe('createBuggyReverseTrace', () => {
+  it('demonstrates list loss when curr.Next = prev runs before saving next', () => {
+    const frames = createBuggyReverseTrace([1, 2, 3, 4]);
+    const last = frames[frames.length - 1];
+    expect(last.phase).toBe('done');
+    expect(last.prev).toBe(0); // stopped after only 1 node!
+    expect(last.curr).toBe(-1);
+    expect(last.next[0]).toBe(-1); // severed from node 1
+  });
+});
+
+describe('tex() code & math rendering', () => {
+  it('renders inline code with LTR isolation and preserves C# interpolated $ strings', () => {
+    const html = tex('בדקו `$"Count={n}"` וסיבוכיות $O(n)$.');
+    expect(html).toContain('<code class="ltr">$&quot;Count={n}&quot;</code>');
+    expect(html).toContain('katex');
+    expect(html).not.toContain('`');
+  });
+
+  it('renders fenced C# code blocks into <pre><code>', () => {
+    const html = tex('```csharp\nNode<int>? head = null;\n```');
+    expect(html).toContain('<pre class="code-block"><code>Node&lt;int&gt;? head = null;</code></pre>');
   });
 });

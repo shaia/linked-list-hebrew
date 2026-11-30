@@ -4,22 +4,35 @@ const escapeHtml = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * Render a short Hebrew string that may contain $inline$ or $$display$$ math into HTML,
- * at build time. Used for question prompts, choices and feedback that live in YAML.
+ * Render a short Hebrew string that may contain ```fenced``` code, `inline code`,
+ * $inline$ or $$display$$ math, and **bold** into HTML at build time.
+ * Used for question prompts, choices, feedback, workbooks, glossary and <Predict>.
  * Invalid TeX throws, so a broken formula fails the build instead of shipping raw.
- * **bold** is the only other markup supported.
  */
 export function tex(input: string, where = ''): string {
-  const parts = input.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
-  return parts
-    .map((part) => {
-      if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {
-        return renderMath(part.slice(2, -2), true, where);
+  // Split out fenced code blocks and inline code first so C# `$""` strings don't trigger KaTeX.
+  const segments = input.split(/(```[\w#+-]*\r?\n[\s\S]*?```|`[^`\n]+`)/g);
+  return segments
+    .map((seg) => {
+      if (seg.startsWith('```') && seg.endsWith('```') && seg.length > 6) {
+        const inner = seg.replace(/^```[\w#+-]*\r?\n/, '').replace(/\r?\n?```$/, '');
+        return `<pre class="code-block"><code>${escapeHtml(inner)}</code></pre>`;
       }
-      if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
-        return renderMath(part.slice(1, -1), false, where);
+      if (seg.startsWith('`') && seg.endsWith('`') && seg.length > 2) {
+        return `<code class="ltr">${escapeHtml(seg.slice(1, -1))}</code>`;
       }
-      return escapeHtml(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+      const parts = seg.split(/(\$\$[^$]+\$\$|\$[^$]+\$)/g);
+      return parts
+        .map((part) => {
+          if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {
+            return renderMath(part.slice(2, -2), true, where);
+          }
+          if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
+            return renderMath(part.slice(1, -1), false, where);
+          }
+          return escapeHtml(part).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        })
+        .join('');
     })
     .join('');
 }

@@ -154,3 +154,55 @@ questions:
         feedback: '`default(int)` הוא פשוט `0` ולא זורק חריגה.'
       - text: 'כי `LinkedList<int>` אינו חוקי ב-C#.'
         feedback: 'מחלקות גנריות ב-C# עובדות מצוין עם טיפוסי ערך כמו `int`.'
+
+  - id: Q-1.3-no-tail-multi
+    type: multi
+    objectives: [OBJ-1.3-2]
+    level: mid
+    prompt: 'נניח שמחלקת `LinkedList<T>` שומרת **רק** `Head` (ללא `Tail` וללא שדה `Count`). סמנו את **כל** הפעולות שזמן הריצה שלהן יהיה $O(n)$:'
+    hints:
+      - 'שאלו לכל פעולה: האם אפשר לבצע אותה בלי ללכת לאורך השרשרת מ-`Head`?'
+      - 'בלי `Tail` צריך לסרוק עד הסוף; בלי שדה `Count` צריך לספור את כל הצמתים.'
+    choices:
+      - text: '`AddLast(T value)`'
+        correct: true
+        feedback: 'נכון — בלי `Tail` חייבים לעבור עד הצומת האחרון ($O(n)$).'
+      - text: '`Count`'
+        correct: true
+        feedback: 'נכון — בלי מונה שמור צריך לסרוק ולספור את כל הצמתים ($O(n)$).'
+      - text: '`Contains(T value)`'
+        correct: true
+        feedback: 'נכון — חיפוש ערך ברשימה לא ממוינת דורש סריקה סדרתית ($O(n)$).'
+      - text: '`AddFirst(T value)`'
+        correct: false
+        feedback: '`AddFirst` דורש רק את `Head` ולכן נשאר $O(1)$.'
+      - text: '`RemoveFirst()`'
+        correct: false
+        feedback: '`RemoveFirst` (הסרת הראש) מבצע רק `Head = Head.Next` ולכן נשאר $O(1)$.'
+
+  - id: Q-1.3-tail-twotier
+    type: twotier
+    objectives: [OBJ-1.3-2]
+    qualitative: true
+    level: exam
+    prompt: 'במחלקת רשימה מקושרת חד-כיוונית ששומרת **רק `Head`** (בלי `Tail`), מהי סיבוכיות הזמן של `AddLast(value)`?'
+    hints:
+      - 'כדי לחבר צומת חדש בסוף, צריך לשנות את `Next` של הצומת האחרון.'
+    choices:
+      - text: '$O(n)$'
+        correct: true
+        feedback: 'נכון! בלי מצביע לזנב, הוספה לסוף דורשת זמן ליניארי.'
+      - text: '$O(1)$'
+        misconception: MC-addlast-always-o1
+        feedback: 'הוספה לסוף היא $O(1)$ רק אם שומרים גם מצביע `Tail`.'
+      - text: '$O(\log n)$'
+        feedback: 'אי אפשר לבצע חיפוש בינארי על רשימה מקושרת.'
+    reasonPrompt: 'ומה הנימוק המדויק?'
+    reasons:
+      - text: 'כדי לעדכן את `last.Next = newNode`, חייבים להתחיל מ-`Head` ולעבור $n$ צמתים עד שמוצאים את הצומת ש-`Next == null`.'
+        correct: true
+        feedback: 'נימוק מדויק לחלוטין!'
+      - text: 'כי צריך להעתיק את כל הצמתים למערך חדש גדול יותר.'
+        feedback: 'ברשימה מקושרת לא מעתיקים איברים — העלות נובעת מהסריקה עד הסוף.'
+      - text: 'כי ב-C# כל הקצאה של `new Node<T>` לוקחת $O(n)$.'
+        feedback: 'הקצאת צומת בודד היא $O(1)$.'

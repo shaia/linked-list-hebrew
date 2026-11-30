@@ -4,6 +4,7 @@
  * misconception links, glossary references, figure/step ids, and chapter summaries.
  */
 
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse } from 'yaml';
@@ -265,6 +266,25 @@ for (const sm of summaries) {
       fail(sm.file, `<LessonLink id="${m[1]}" anchor="${m[2]}"> anchor not found`);
     }
   }
+}
+
+// Verify root Jupyter notebook and public download copy exist, parse cleanly, and stay byte-identical.
+const nbRoot = join(ROOT, 'linked_lists_csharp_notebook_he.ipynb');
+const nbPublic = join(ROOT, 'public/notebooks/linked_lists_csharp_notebook_he.ipynb');
+try {
+  const rawRoot = readFileSync(nbRoot);
+  const rawPublic = readFileSync(nbPublic);
+  const parsed = JSON.parse(rawRoot.toString('utf8')) as { nbformat?: number; cells?: unknown[] };
+  if (parsed.nbformat !== 4 || !Array.isArray(parsed.cells) || parsed.cells.length === 0) {
+    fail('linked_lists_csharp_notebook_he.ipynb', 'invalid nbformat 4 notebook structure');
+  }
+  const h1 = createHash('sha256').update(rawRoot).digest('hex');
+  const h2 = createHash('sha256').update(rawPublic).digest('hex');
+  if (h1 !== h2) {
+    fail('public/notebooks/linked_lists_csharp_notebook_he.ipynb', 'out of sync with root notebook (run npm run sync:notebook)');
+  }
+} catch (e) {
+  fail('linked_lists_csharp_notebook_he.ipynb', `notebook check failed: ${(e as Error).message}`);
 }
 
 if (problems.length) {

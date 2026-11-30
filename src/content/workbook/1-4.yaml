@@ -8,7 +8,16 @@ practice:
     answer: 'לולאת `while (cur is not null)` שסופרת `count++` ומתקדמת `cur = cur.Next`. זמן $O(n)$, זיכרון $O(1)$.'
     solution:
       - kind: computation
-        text: '`static int Length<T>(Node<T>? head) { int c = 0; for (var cur = head; cur is not null; cur = cur.Next) c++; return c; }`'
+        text: |
+          ```csharp
+          static int Length<T>(Node<T>? head)
+          {
+              int c = 0;
+              for (var cur = head; cur is not null; cur = cur.Next)
+                  c++;
+              return c;
+          }
+          ```
       - kind: check
         text: 'עבור `head == null` הלולאה לא רצה וחוזר `0`.'
       - kind: result
@@ -24,7 +33,21 @@ practice:
       - kind: idea
         text: 'אינדקס 0 או רשימה ריקה הם מקרה `PushFront`. לכל אינדקס אחר נעצרים בצומת הקודם `cur`.'
       - kind: computation
-        text: '`if (index <= 0 || head is null) return new Node<T>(value, head); var cur = head; for (int i = 0; i < index - 1 && cur.Next is not null; i++) cur = cur.Next; cur.Next = new Node<T>(value, cur.Next); return head;`'
+        text: |
+          ```csharp
+          static Node<T>? InsertAt<T>(Node<T>? head, int index, T value)
+          {
+              if (index <= 0 || head is null)
+                  return new Node<T>(value, head);
+
+              var cur = head;
+              for (int i = 0; i < index - 1 && cur.Next is not null; i++)
+                  cur = cur.Next;
+
+              cur.Next = new Node<T>(value, cur.Next);
+              return head;
+          }
+          ```
       - kind: result
         text: 'מטפל בכל מקרי הקצה בזמן $O(\min(\text{index}, n))$ ובזיכרון $O(1)$.'
 
@@ -38,7 +61,24 @@ practice:
       - kind: idea
         text: 'צומת `dummy` מבטל את ההבדל בין מחיקה בראש למחיקה באמצע. כשמוחקים `prev.Next = prev.Next.Next`, לא מקדמים את `prev`!'
       - kind: computation
-        text: '`var dummy = new Node<T>(default!, head); var prev = dummy; var eq = EqualityComparer<T>.Default; while (prev.Next is not null) { if (eq.Equals(prev.Next.Value, value)) prev.Next = prev.Next.Next; else prev = prev.Next; } return dummy.Next;`'
+        text: |
+          ```csharp
+          static Node<T>? RemoveAll<T>(Node<T>? head, T value)
+          {
+              var dummy = new Node<T>(default!, head);
+              var prev = dummy;
+              var eq = EqualityComparer<T>.Default;
+
+              while (prev.Next is not null)
+              {
+                  if (eq.Equals(prev.Next.Value, value))
+                      prev.Next = prev.Next.Next;
+                  else
+                      prev = prev.Next;
+              }
+              return dummy.Next;
+          }
+          ```
       - kind: check
         text: 'עבור `5 -> 5 -> 2 -> 5` עם `value = 5` חוזר `2 -> null`; עבור `5 -> 5` חוזר `null`.'
       - kind: result

@@ -1,0 +1,14 @@
+node_modules
+dist
+.astro
+test-results
+playwright-report
+.git
+src
+tests
+scripts
+public
+*.config.*
+package*.json
+tsconfig.json
+settings.json

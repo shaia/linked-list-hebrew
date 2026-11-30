@@ -56,7 +56,25 @@ practice:
       - kind: idea
         text: 'שומרים "חלון" קבוע של $n$ צעדים בין שני מצביעים.'
       - kind: computation
-        text: '`var fast = head; for (int i = 0; i < n; i++) { if (fast is null) return null; fast = fast.Next; } var slow = head; while (fast is not null) { slow = slow!.Next; fast = fast.Next; } return slow;`'
+        text: |
+          ```csharp
+          static Node<T>? NthFromEnd<T>(Node<T>? head, int n)
+          {
+              var fast = head;
+              for (int i = 0; i < n; i++)
+              {
+                  if (fast is null) return null;
+                  fast = fast.Next;
+              }
+              var slow = head;
+              while (fast is not null)
+              {
+                  slow = slow!.Next;
+                  fast = fast.Next;
+              }
+              return slow;
+          }
+          ```
       - kind: result
         text: 'מעבר אחד $O(n)$ וזיכרון $O(1)$.'
 
@@ -70,7 +88,30 @@ practice:
       - kind: idea
         text: 'נסמן $L$ המרחק מ-`head` לתחילת המעגל, $k$ המרחק מתחילת המעגל לנקודת המפגש, ו-$C$ אורך המעגל. מכיוון ש-`fast` עבר פי 2 מ-`slow`: $2(L + k) = L + k + mC \implies L + k = mC \implies L = mC - k$.'
       - kind: computation
-        text: '`var slow = head; var fast = head; while (fast?.Next is not null) { slow = slow!.Next; fast = fast.Next.Next; if (ReferenceEquals(slow, fast)) { var p = head; while (!ReferenceEquals(p, slow)) { p = p!.Next; slow = slow!.Next; } return p; } } return null;`'
+        text: |
+          ```csharp
+          static Node<T>? FindCycleStart<T>(Node<T>? head)
+          {
+              var slow = head;
+              var fast = head;
+              while (fast?.Next is not null)
+              {
+                  slow = slow!.Next;
+                  fast = fast.Next.Next;
+                  if (ReferenceEquals(slow, fast))
+                  {
+                      var p = head;
+                      while (!ReferenceEquals(p, slow))
+                      {
+                          p = p!.Next;
+                          slow = slow!.Next;
+                      }
+                      return p;
+                  }
+              }
+              return null;
+          }
+          ```
       - kind: result
         text: 'מזהה את צומת הכניסה למעגל בזמן $O(n)$ ובזיכרון $O(1)$.'
 
@@ -82,7 +123,39 @@ practice:
     answer: 'משתמשים ב-`dummy`, מוצאים בכל פעם את הצומת ה-$k$ (`kth`), הופכים את הקבוצה מ-`groupPrev.Next` עד `kth` עם `prev = kth.Next`, ומעדכנים את התפרים.'
     solution:
       - kind: computation
-        text: '`if (k <= 1 || head is null) return head; var dummy = new Node<T>(default!, head); var groupPrev = dummy; while (true) { var kth = groupPrev; for (int i = 0; i < k && kth is not null; i++) kth = kth.Next; if (kth is null) break; var groupNext = kth.Next; var prev = groupNext; var curr = groupPrev.Next; while (!ReferenceEquals(curr, groupNext)) { var next = curr!.Next; curr.Next = prev; prev = curr; curr = next; } var oldHead = groupPrev.Next!; groupPrev.Next = kth; groupPrev = oldHead; } return dummy.Next;`'
+        text: |
+          ```csharp
+          static Node<T>? ReverseKGroup<T>(Node<T>? head, int k)
+          {
+              if (k <= 1 || head is null) return head;
+              var dummy = new Node<T>(default!, head);
+              var groupPrev = dummy;
+
+              while (true)
+              {
+                  var kth = groupPrev;
+                  for (int i = 0; i < k && kth is not null; i++)
+                      kth = kth.Next;
+                  if (kth is null) break;
+
+                  var groupNext = kth.Next;
+                  var prev = groupNext;
+                  var curr = groupPrev.Next;
+                  while (!ReferenceEquals(curr, groupNext))
+                  {
+                      var next = curr!.Next;
+                      curr.Next = prev;
+                      prev = curr;
+                      curr = next;
+                  }
+
+                  var oldHead = groupPrev.Next!;
+                  groupPrev.Next = kth;
+                  groupPrev = oldHead;
+              }
+              return dummy.Next;
+          }
+          ```
       - kind: check
         text: 'עבור `1->2->3->4->5` ו-$k=2$ מחזיר `2->1->4->3->5->null`; עבור $k=3$ מחזיר `3->2->1->4->5->null`.'
       - kind: result

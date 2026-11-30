@@ -150,3 +150,25 @@ questions:
         feedback: 'הם תמיד נפגשים — גם לאורך זוגי וגם לאי-זוגי, כי הפער קטן ב-1 בכל צעד.'
       - text: 'כי `HashSet` עוצר אותם.'
         feedback: 'אלגוריתם פלויד אינו משתמש ב-`HashSet` ולכן זיכרון העזר שלו הוא $O(1)$.'
+
+  - id: Q-1.5-reverse-lines-rank
+    type: rank
+    objectives: [OBJ-1.5-1, OBJ-1.5-2]
+    level: mid
+    prompt: 'סדרו את ארבע השורות בתוך לולאת `while (curr is not null)` של `ReverseInPlace` בסדר המדויק שבו הן חייבות להתבצע:'
+    help: 'סדרו מלמעלה למטה לפי סדר הריצה בכל איטרציה:'
+    hints:
+      - 'השורה הראשונה חייבת להציל את המשך הרשימה לפני שנוגעים ב-`curr.Next`.'
+      - 'לפני שמקדמים את `curr`, חייבים לשמור את מיקומו הנוכחי בתוך `prev`.'
+    items:
+      - id: save
+        label: '`var next = curr.Next;`'
+      - id: flip
+        label: '`curr.Next = prev;`'
+      - id: adv-prev
+        label: '`prev = curr;`'
+      - id: adv-curr
+        label: '`curr = next;`'
+    order: [save, flip, adv-prev, adv-curr]
+    correctFeedback: 'מושלם! שמירה → היפוך → קידום `prev` → קידום `curr`. נסו גם להדליק את "הדמיית באג" באיור 1.5א כדי לראות מה קורה כשמחליפים שורות 1 ו-2.'
+    wrongFeedback: 'בדקו שתי תלויות: חייבים לשמור `next` לפני `curr.Next = prev`, וחייבים לעדכן `prev = curr` לפני `curr = next`.'

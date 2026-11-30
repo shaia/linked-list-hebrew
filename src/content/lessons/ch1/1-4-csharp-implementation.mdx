@@ -84,10 +84,10 @@ public sealed class Node<T>
 ### 2) בנייה, <Term id="traversal">מעבר</Term> והדפסה בטוחה מפני מעגלים
 
 ב-`BuildList` שומרים `tail` מקומי כדי לבנות רשימה של $n$ איברים בזמן $O(n)$ (ולא $O(n^2)$).
-ב-`ListToArrowString` משתמשים ב-`RuntimeHelpers.GetHashCode(cur)` כדי לזהות אם מישהו יצר מעגל ולמנוע לולאה אינסופית!
+ב-`ListToArrowString` משתמשים ב-`HashSet<Node<T>>(ReferenceEqualityComparer.Instance)` כדי לזהות הפניה חוזרת לאותו אובייקט צומת בזיכרון ולמנוע לולאה אינסופית (בטוח יותר מהשוואת hash codes שעלולים להתנגש!).
 
 ```csharp
-using System.Runtime.CompilerServices;
+using System.Collections.Generic;
 using System.Text;
 
 static Node<T>? BuildList<T>(IEnumerable<T> values)
@@ -111,13 +111,13 @@ static IEnumerable<T> ToEnumerable<T>(Node<T>? head)
 static string ListToArrowString<T>(Node<T>? head, int maxNodes = 50)
 {
     var sb = new StringBuilder();
-    var seen = new HashSet<int>();
+    var seen = new HashSet<Node<T>>(ReferenceEqualityComparer.Instance);
     var cur = head;
     int count = 0;
 
     while (cur is not null && count < maxNodes)
     {
-        if (!seen.Add(RuntimeHelpers.GetHashCode(cur)))
+        if (!seen.Add(cur))
         {
             sb.Append(cur.Value).Append(" -> (cycle)");
             return sb.ToString();
@@ -190,7 +190,10 @@ static Node<T>? RemoveFirst<T>(Node<T>? head, T value)
 
 <Note>
 
-למה `EqualityComparer<T>.Default.Equals(...)` ולא `==`?
+**שימו לב להבדל השמות בין API המחלקה לבין פונקציית העזר:**
+בשיעור 1.3 (מחלקה עוטפת), `RemoveFirst()` בלי פרמטרים מסירה את **ראש הרשימה** ב-$O(1)$, בעוד `Remove(T value)` מסירה את **המופע הראשון של ערך** ב-$O(n)$. כאן בפונקציה הסטטית `RemoveFirst(head, value)` (הנקראת לעיתים גם `RemoveValue`) הכוונה היא למחיקת המופע הראשון של `value`.
+
+ולמה `EqualityComparer<T>.Default.Equals(...)` ולא `==`?
 כי ב-C# האופרטור `==` אינו מוגדר על טיפוס גנרי כללי `T`, ואילו `EqualityComparer<T>.Default` עובד נכון גם ל-`int`, גם ל-`string`, וגם ל-`null` בלי לזרוק `NullReferenceException`.
 
 </Note>
@@ -235,9 +238,11 @@ ops = RemoveFirst(ops, 999);
 <Check ids={['Q-1.4-return-head', 'Q-1.4-empty-append', 'Q-1.4-remove-cases']} />
 
 <Lab
-  section="מעבדה ד׳: הרצת Node<T>, BuildList, PushFront, Append ו-RemoveFirst"
-  prompt="פתחו את המחברת ב-GitHub Codespaces והריצו את כל תאי הקוד של חלק ד׳. נסו להוסיף פונקציה `RemoveAll<T>(head, value)` שמוחקת את כל המופעים של ערך!"
+  section="מעבדה ד׳: הרצת Node<T>, פונקציות עזר ותרגיל RemoveAll עם בדיקות אוטומטיות"
+  prompt="פתחו את המחברת ב-GitHub Codespaces והריצו את חלק ד׳. אחר כך ממשו בתא התרגול את `RemoveAll<T>(head, value)` והריצו את תא הבדיקות האוטומטיות (`Assert`) כדי לקבל משוב מיידי!"
 />
+
+<Revisit id="pred-1-4" />
 
 <Summary>
 

@@ -9,7 +9,7 @@
 export const REPO = 'shaia/linked-list-hebrew';
 export const NOTEBOOK_FILE = 'linked_lists_csharp_notebook_he.ipynb';
 
-/** Opens the repository in GitHub Codespaces with .NET 8 + Polyglot Notebooks preinstalled. */
+/** Opens the repository in GitHub Codespaces with .NET 9 + Polyglot Notebooks preinstalled. */
 export const CODESPACES_URL = `https://codespaces.new/${REPO}?quickstart=1`;
 
 /** Fallback zero-login runner via MyBinder + Dockerfile. */

@@ -193,6 +193,68 @@ export function createReverseTrace(values: number[]): ReverseFrame[] {
   return frames;
 }
 
+/**
+ * Simulates the classic pointer-order bug: writing `curr.Next = prev` BEFORE saving `next = curr.Next`.
+ * Demonstrates how the rest of the list is severed and lost after the very first node.
+ */
+export function createBuggyReverseTrace(values: number[]): ReverseFrame[] {
+  const n = values.length;
+  const next = values.map((_, i) => (i === n - 1 ? -1 : i + 1));
+  let prev = -1;
+  let curr = n > 0 ? 0 : -1;
+  let tempNext = -1;
+  const frames: ReverseFrame[] = [];
+
+  const push = (phase: ReversePhase, codeLine: ReverseFrame['codeLine'], caption: string) => {
+    frames.push({
+      step: frames.length,
+      phase,
+      next: [...next],
+      prev,
+      curr,
+      tempNext,
+      codeLine,
+      caption,
+    });
+  };
+
+  if (n === 0) {
+    push('done', 0, 'רשימה ריקה — גם בגרסה השגויה הלולאה לא רצה.');
+    return frames;
+  }
+
+  push('start', 0, `מצב באג: החלפנו את סדר שורות 1 ו-2! מתחילים עם prev = null, curr = ${values[0]}.`);
+
+  // Step 1 (WRONG ORDER): curr.Next = prev overwrites the forward pointer!
+  next[curr] = prev;
+  push(
+    'flip',
+    1,
+    n > 1
+      ? `⚠️ שורה 1 (באג!): curr.Next = prev — דרסנו את ההפניה אל ${values[1]} לפני ששמרנו אותה! המשך הרשימה אבד.`
+      : `שורה 1: curr.Next = prev (null). בצומת יחיד הבאג מוסתר כי אין המשך.`,
+  );
+
+  // Step 2: var next = curr.Next reads the ALREADY overwritten value (null)!
+  tempNext = next[curr];
+  push('saveNext', 2, `⚠️ שורה 2: var next = curr.Next — קורא את הערך הדרוס (null) במקום את הצומת הבא!`);
+
+  prev = curr;
+  push('advancePrev', 3, `שורה 3: prev = curr (${values[prev]}).`);
+
+  curr = tempNext;
+  push('advanceCurr', 4, `שורה 4: curr = next (null) — הלולאה נעצרת מוקדם מדי!`);
+
+  push(
+    'done',
+    0,
+    n > 1
+      ? `❌ כישלון! הלולאה הסתיימה אחרי צומת אחד בלבד (${values[0]} -> null) ו-${n - 1} הצמתים הנותרים נותקו ואבדו.`
+      : `סיום: בצומת יחיד יצא במקרה ${values[0]} -> null — לכן תמיד בודקים גם על 2+ צמתים!`,
+  );
+  return frames;
+}
+
 /* ---------- Slow / Fast pointers trace (FindMiddle & Floyd HasCycle) ---------- */
 
 export interface SlowFastFrame {
@@ -201,13 +263,15 @@ export interface SlowFastFrame {
   fast: number;
   done: boolean;
   foundCycle: boolean;
+  /** 0 = init, 1 = while check, 2 = advance slow & fast, 3 = match / return */
+  codeLine: 0 | 1 | 2 | 3;
   caption: string;
 }
 
 export function createSlowFastTrace(values: number[], cycleTo: number | null = null): SlowFastFrame[] {
   const n = values.length;
   if (n === 0) {
-    return [{ step: 0, slow: -1, fast: -1, done: true, foundCycle: false, caption: 'רשימה ריקה — אין צמתים.' }];
+    return [{ step: 0, slow: -1, fast: -1, done: true, foundCycle: false, codeLine: 3, caption: 'רשימה ריקה — אין צמתים.' }];
   }
   const nextOf = (idx: number): number => {
     if (idx < 0 || idx >= n) return -1;
@@ -224,6 +288,7 @@ export function createSlowFastTrace(values: number[], cycleTo: number | null = n
       fast,
       done: false,
       foundCycle: false,
+      codeLine: 0,
       caption: `אתחול: slow ו-fast מתחילים שניהם ב-head (${values[0]}).`,
     },
   ];
@@ -238,10 +303,11 @@ export function createSlowFastTrace(values: number[], cycleTo: number | null = n
         fast,
         done: true,
         foundCycle: false,
+        codeLine: 3,
         caption:
           cycleTo === null
             ? `fast הגיע לסוף הרשימה! slow עומד בדיוק באמצע: צומת ${values[slow]}.`
-            : `fast הגיע ל-null — אין מעגל ברשימה.`,
+            : `fast הגיע ל-null — אין מעגל ברשימה (return false).`,
       });
       break;
     }
@@ -254,7 +320,8 @@ export function createSlowFastTrace(values: number[], cycleTo: number | null = n
         fast,
         done: true,
         foundCycle: true,
-        caption: `פגישה בצומת ${values[slow]}! slow == fast ⇒ קיים מעגל ברשימה (אלגוריתם Floyd).`,
+        codeLine: 3,
+        caption: `פגישה בצומת ${values[slow]}! ReferenceEquals(slow, fast) == true ⇒ קיים מעגל (return true).`,
       });
       break;
     }
@@ -264,6 +331,7 @@ export function createSlowFastTrace(values: number[], cycleTo: number | null = n
       fast,
       done: false,
       foundCycle: false,
+      codeLine: 2,
       caption:
         fast !== -1
           ? `צעד ${s}: slow התקדם צעד אחד אל ${values[slow]}, ו-fast התקדם שני צעדים אל ${values[fast]}.`

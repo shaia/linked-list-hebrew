@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint:content": "tsx scripts/lint-content.ts",
+    "sync:notebook": "node -e \"require('fs').copyFileSync('linked_lists_csharp_notebook_he.ipynb', 'public/notebooks/linked_lists_csharp_notebook_he.ipynb')\"",
     "e2e": "playwright test"
   },
   "dependencies": {
