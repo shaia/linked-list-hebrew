@@ -75,6 +75,24 @@ test.describe('Lessons & interactive labs', () => {
     await expect(sim).toHaveAttribute('data-mode', 'cycle');
     await sim.getByRole('button', { name: 'צעד הבא' }).click();
     await expect(sim.locator('.ll-status')).toContainText('צעד 1');
+    await expect(sim.locator('.ll-code-trace')).toBeVisible();
+
+    // Switch back to reverse and verify buggy-order simulation toggle
+    await sim.getByRole('button', { name: /Reverse/ }).click();
+    await sim.getByLabel(/הדמיית באג/).check();
+    await sim.getByRole('button', { name: 'צעד הבא' }).click();
+    await expect(sim.locator('.ll-status')).toContainText('באג');
+  });
+
+  test('inline code renders without raw backticks and code blocks get copy buttons', async ({ page }) => {
+    await page.goto('/lessons/1-4/');
+    await expect(page.locator('.code-copy-btn').first()).toBeVisible();
+
+    await page.goto('/workbook/1-4/');
+    const firstSolution = page.locator('details.wb-solution').first();
+    await firstSolution.locator('summary').click();
+    await expect(firstSolution.locator('pre.code-block')).toBeVisible();
+    await expect(page.locator('.wb-item').first()).not.toContainText('`');
   });
 });
 

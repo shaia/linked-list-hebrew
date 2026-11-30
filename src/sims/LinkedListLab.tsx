@@ -30,12 +30,16 @@ export default function LinkedListLab({
   const [hops, setHops] = useState<number>(0);
   const [complexity, setComplexity] = useState<'O(1)' | 'O(n)'>('O(1)');
   const [message, setMessage] = useState<string>('לחצו על פעולה כדי לראות איך ההפניות זזות בזיכרון.');
+  const [lastOpCode, setLastOpCode] = useState<string[]>([
+    '// לחצו PushFront, Append או RemoveFirst כדי לראות את קוד ה-C# שרץ',
+  ]);
   const nextId = useRef(initial.length + 1);
 
   // LRU / doubly state
   const [lruCapacity] = useState(4);
   const [lruNodes, setLruNodes] = useState<string[]>(['A', 'B', 'C', 'D']);
   const [lruMsg, setLruMsg] = useState<string>('לחצו על צומת כדי לגשת אליו (LRU מעביר אותו ל-Head ב-O(1)).');
+  const lruCursor = useRef(4);
 
   useEffect(() => {
     return subscribeSteps(id, (state) => {
@@ -65,13 +69,18 @@ export default function LinkedListLab({
       setMessage('הגענו ל-7 צמתים להצגה נוחה — הסירו צומת או לחצו איפוס.');
       return;
     }
-    const res = simPushFront(nodes, parsedVal(), nextId.current++);
+    const v = parsedVal();
+    const res = simPushFront(nodes, v, nextId.current++);
     setNodes(res.nodes);
     setHops(res.hops);
     setComplexity(res.complexity);
     setHighlightIdx(res.highlightIdx);
     setPrevIdx(res.prevIdx);
     setMessage(res.message);
+    setLastOpCode([
+      `var n = new Node<int>(${v}, head); // O(1)`,
+      `head = n;`,
+    ]);
   };
 
   const doAppend = () => {
@@ -79,23 +88,45 @@ export default function LinkedListLab({
       setMessage('הגענו ל-7 צמתים להצגה נוחה — הסירו צומת או לחצו איפוס.');
       return;
     }
-    const res = simAppend(nodes, parsedVal(), nextId.current++, hasTail);
+    const v = parsedVal();
+    const res = simAppend(nodes, v, nextId.current++, hasTail);
     setNodes(res.nodes);
     setHops(res.hops);
     setComplexity(res.complexity);
     setHighlightIdx(res.highlightIdx);
     setPrevIdx(res.prevIdx);
     setMessage(res.message);
+    setLastOpCode(
+      nodes.length === 0
+        ? [`head = new Node<int>(${v}); // מקרה קצה: רשימה ריקה`, ...(hasTail ? [`tail = head;`] : [])]
+        : hasTail
+          ? [`tail.Next = new Node<int>(${v}); // O(1) בזכות Tail`, `tail = tail.Next;`]
+          : [
+              `var cur = head;`,
+              `while (cur.Next is not null) cur = cur.Next; // O(n) — ${res.hops} צמתים`,
+              `cur.Next = new Node<int>(${v});`,
+            ],
+    );
   };
 
   const doRemove = () => {
-    const res = simRemoveFirst(nodes, parsedVal());
+    const v = parsedVal();
+    const res = simRemoveFirst(nodes, v);
     setNodes(res.nodes);
     setHops(res.hops);
     setComplexity(res.complexity);
     setHighlightIdx(res.highlightIdx);
     setPrevIdx(res.prevIdx);
     setMessage(res.message);
+    setLastOpCode(
+      nodes.length === 0
+        ? [`if (head is null) return null; // רשימה ריקה`]
+        : nodes[0].value === v
+          ? [`if (EqualityComparer<int>.Default.Equals(head.Value, ${v}))`, `    return head.Next; // מחיקה בראש — O(1)`]
+          : res.prevIdx !== null
+            ? [`// עצרנו כש-cur.Value == ${v} (אחרי ${res.hops} צמתים)`, `prev.Next = cur.Next; // "תפירה" ודילוג על cur`]
+            : [`// סרקנו את כל ${nodes.length} הצמתים — ${v} לא נמצא`, `return head;`],
+    );
   };
 
   const doReset = () => {
@@ -106,6 +137,7 @@ export default function LinkedListLab({
     setHops(0);
     setComplexity('O(1)');
     setMessage('הרשימה אופסה למצב ההתחלתי.');
+    setLastOpCode(['// לחצו PushFront, Append או RemoveFirst כדי לראות את קוד ה-C# שרץ']);
   };
 
   const touchLru = (key: string) => {
@@ -116,8 +148,16 @@ export default function LinkedListLab({
   };
 
   const insertLru = () => {
-    const letters = 'EFGHIJKLMN';
-    const nextKey = letters.split('').find((ch) => !lruNodes.includes(ch)) ?? 'Z';
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    let nextKey = 'E';
+    for (let offset = 0; offset < alphabet.length; offset++) {
+      const candidate = alphabet[(lruCursor.current + offset) % alphabet.length];
+      if (!lruNodes.includes(candidate)) {
+        nextKey = candidate;
+        lruCursor.current = (lruCursor.current + offset + 1) % alphabet.length;
+        break;
+      }
+    }
     const evicted = lruNodes.length >= lruCapacity ? lruNodes[lruNodes.length - 1] : null;
     const updated = [nextKey, ...lruNodes].slice(0, lruCapacity);
     setLruNodes(updated);
@@ -126,6 +166,12 @@ export default function LinkedListLab({
         ? `הכנסת ${nextKey} ל-Head וחריגה מקיבולת (${lruCapacity}): הסרת ${evicted} מה-Tail ב-O(1).`
         : `הכנסת ${nextKey} ל-Head ב-O(1).`,
     );
+  };
+
+  const resetLru = () => {
+    setLruNodes(['A', 'B', 'C', 'D']);
+    lruCursor.current = 4;
+    setLruMsg('המטמון אופס למצב ההתחלתי (A ב-Head, D ב-Tail).');
   };
 
   return (
@@ -174,7 +220,7 @@ export default function LinkedListLab({
               </defs>
 
               {/* Array row */}
-              <text x="16" y="24" font-size="13" font-weight="700" fill="var(--ink)">Array (int[]) — contiguous in RAM: O(1) direct jump</text>
+              <text x="624" y="24" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">מערך (int[]) — רציף בזיכרון: קפיצה ישירה O(1)</text>
               {nodes.map((nd, i) => {
                 const x = 24 + i * 94;
                 const active = i === selectedIdx;
@@ -199,8 +245,8 @@ export default function LinkedListLab({
               })}
 
               {/* Linked list row (scattered y offsets to show non-contiguous heap) */}
-              <text x="16" y="138" font-size="13" font-weight="700" fill="var(--ink)">
-                Linked List (Node&lt;int&gt;) — scattered on Heap: O(k) pointer hops
+              <text x="624" y="138" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink)">
+                רשימה מקושרת (Node&lt;int&gt;) — מפוזרת ב-Heap: מעבר ב-O(k)
               </text>
               {nodes.map((nd, i) => {
                 const x = 24 + i * 138;
@@ -356,6 +402,14 @@ export default function LinkedListLab({
             </svg>
           </div>
 
+          <div class="ll-code-trace" aria-label="קוד C# של הפעולה האחרונה">
+            {lastOpCode.map((line, idx) => (
+              <div key={idx} class={`ll-code-line ${idx === 0 && !line.startsWith('//') ? 'active' : ''}`}>
+                {line}
+              </div>
+            ))}
+          </div>
+
           <div class="ll-status">
             <span>{message}</span>
             <span class={`ll-badge ${complexity === 'O(1)' ? 'o1' : 'on'}`}>
@@ -375,6 +429,7 @@ export default function LinkedListLab({
               </button>
             ))}
             <button type="button" class="ll-btn primary" onClick={insertLru}>הכנס פריט חדש</button>
+            <button type="button" class="ll-btn" onClick={resetLru}>איפוס</button>
           </div>
 
           <div class="ll-stage">
@@ -397,13 +452,13 @@ export default function LinkedListLab({
                 return (
                   <g key={key} style={{ cursor: 'pointer' }} onClick={() => touchLru(key)}>
                     {i === 0 && (
-                      <text x={x + 44} y="56" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="var(--limit)">
-                        Head (Most Recent)
+                      <text x={x + 44} y="56" text-anchor="middle" font-size="12" font-family="var(--font-ui)" font-weight="700" fill="var(--limit)">
+                        Head (הכי עדכני)
                       </text>
                     )}
                     {i === lruNodes.length - 1 && (
-                      <text x={x + 44} y="152" text-anchor="middle" font-size="12" font-family="monospace" font-weight="700" fill="var(--accent)">
-                        Tail (Evict Next)
+                      <text x={x + 44} y="152" text-anchor="middle" font-size="12" font-family="var(--font-ui)" font-weight="700" fill="var(--accent)">
+                        Tail (יפונה הבא)
                       </text>
                     )}
                     <rect

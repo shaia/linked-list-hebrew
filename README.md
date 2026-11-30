@@ -27,7 +27,7 @@
 
 ### אופציה 1: GitHub Codespaces (מומלץ — בדפדפן, ללא התקנה)
 1. לחצו על הכפתור **Open in GitHub Codespaces** למעלה (או מכרטיסיית המעבדה בכל שיעור).
-2. ההגדרה ב-`.devcontainer/devcontainer.json` מתקינה אוטומטית `.NET 8` + **Polyglot Notebooks** ופותחת את `linked_lists_csharp_notebook_he.ipynb` מוכנה להרצה בדפדפן.
+2. ההגדרה ב-`.devcontainer/devcontainer.json` מתקינה אוטומטית `.NET 9` + **Polyglot Notebooks** ופותחת את `linked_lists_csharp_notebook_he.ipynb` מוכנה להרצה בדפדפן.
 
 ### אופציה 2: MyBinder (ללא התחברות)
 👉 [פתחו ב-Binder](https://mybinder.org/v2/gh/shaia/linked-list-hebrew/HEAD?labpath=linked_lists_csharp_notebook_he.ipynb)

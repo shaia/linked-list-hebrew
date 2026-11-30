@@ -441,10 +441,12 @@
 
 .lesson pre,
 .platform pre {
+  position: relative;
   direction: ltr;
   text-align: left;
   overflow-x: auto;
   padding: 16px 18px;
+  padding-top: 22px;
   margin: 1em 0 1.2em;
   border-radius: 12px;
   border: 1px solid var(--rule);
@@ -463,4 +465,32 @@
   padding: 0;
   color: inherit;
   font-size: inherit;
+}
+
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e6ecf5;
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  cursor: pointer;
+  direction: rtl;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.code-copy-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.code-copy-btn[data-copied='1'] {
+  background: rgba(47, 122, 74, 0.38);
+  border-color: rgba(108, 194, 140, 0.65);
+  color: #fff;
 }
