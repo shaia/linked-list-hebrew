@@ -52,9 +52,23 @@ practice:
     answer: '`RemoveFirst()` קוראת ל-`TryRemoveFirst(out var v)` וזורקת `InvalidOperationException` אם חזר `false`.'
     solution:
       - kind: computation
-        text: '`public bool TryRemoveFirst(out T value) { if (_head is null) { value = default!; return false; } value = _head.Value; _head = _head.Next; if (_head is null) _tail = null; _count--; return true; }`'
-      - kind: computation
-        text: '`public T RemoveFirst() => TryRemoveFirst(out var v) ? v : throw new InvalidOperationException("List is empty.");`'
+        text: |
+          ```csharp
+          public bool TryRemoveFirst(out T value)
+          {
+              if (_head is null) { value = default!; return false; }
+              value = _head.Value;
+              _head = _head.Next;
+              if (_head is null) _tail = null;
+              _count--;
+              return true;
+          }
+
+          public T RemoveFirst() =>
+              TryRemoveFirst(out var v)
+                  ? v
+                  : throw new InvalidOperationException("List is empty.");
+          ```
       - kind: result
         text: 'אפס כפילות לוגיקה, תמיכה בשתי הגישות וטיפול מלא ב-`_tail`.'
 
@@ -68,7 +82,23 @@ practice:
       - kind: idea
         text: 'האיבר הראשון לפני ההיפוך יהיה האיבר האחרון אחרי ההיפוך — גם לרשימה ריקה וגם לצומת יחיד!'
       - kind: computation
-        text: '`_tail = _head; Node<T>? prev = null; var curr = _head; while (curr is not null) { var next = curr.Next; curr.Next = prev; prev = curr; curr = next; } _head = prev;`'
+        text: |
+          ```csharp
+          public void Reverse()
+          {
+              _tail = _head;
+              Node<T>? prev = null;
+              var curr = _head;
+              while (curr is not null)
+              {
+                  var next = curr.Next;
+                  curr.Next = prev;
+                  prev = curr;
+                  curr = next;
+              }
+              _head = prev;
+          }
+          ```
       - kind: check
         text: 'רשימה ריקה: `_tail = null`, `_head = null`. צומת יחיד `[5]`: `_tail = [5]`, `_head = [5]`. רשימה `1->2->3`: `_head = [3]`, `_tail = [1]`.'
       - kind: result
@@ -87,4 +117,20 @@ practice:
         text: 'חריגות שמורות להפרת תנאי מוקדם (כמו `RemoveFirst` על אוסף ריק), לא לתוצאת חיפוש שלילית.'
       - kind: result
         text: '`bool Remove(T value)` נקי, עקבי עם .NET ונוח לבדיקה ב-`if`.'
+
+  - id: W-1.3-07
+    level: exam
+    qualitative: true
+    objectives: [OBJ-1.3-1, OBJ-1.3-2]
+    prompt: 'במחלקה מכומסת שבה `Node<T>` הוא `private`, האם `Clear()` יכול לרוץ ב-$O(1)$ ע״י `_head = null; _tail = null; _count = 0;` בלבד? ומתי בכל זאת צריך לנתק גם כל `Next`?'
+    answer: 'במחלקה מכומסת שלא חושפת צמתים החוצה, איפוס `_head = _tail = null; _count = 0;` רץ ב-$O(1)$ ומספיק לגמרי עבור ה-GC של .NET! אם צמתים כן נחשפו החוצה (כמו ב-`LinkedList<T>` של .NET), צריך לנתק אותם ב-$O(n)$ כדי שצומת ישן לא יחזיק את שאר השרשרת חיה בזיכרון.'
+    solution:
+      - kind: idea
+        text: 'ה-GC של .NET הוא Tracing GC (מסמן אובייקטים נגישים משורשים) ולא ספירת הפניות.'
+      - kind: step
+        text: 'כאשר `Node` פרטי, ברגע ש-`_head` ו-`_tail` הם `null`, אף שורש לא מצביע לאף צומת בשרשרת — ולכן כל השרשרת נאספת יחד.'
+      - kind: step
+        text: 'לעומת זאת, ב-`System.Collections.Generic.LinkedList<T>` שכן חושפת `LinkedListNode<T>`, `Clear()` עובר ב-$O(n)$ ומאפס את `Next`/`Previous`/`List` בכל צומת כדי למנוע דליפת זיכרון.'
+      - kind: result
+        text: 'כימוס מלא מאפשר `Clear()` בזמן $O(1)$.'
 challenge: []

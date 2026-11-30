@@ -160,4 +160,90 @@ practice:
         text: 'עבור `1->2->3->4->5` ו-$k=2$ מחזיר `2->1->4->3->5->null`; עבור $k=3$ מחזיר `3->2->1->4->5->null`.'
       - kind: result
         text: 'זמן $O(n)$ וזיכרון נוסף $O(1)$.'
+
+  - id: W-1.5-07
+    level: mid
+    qualitative: false
+    objectives: [OBJ-1.5-1, OBJ-1.5-2]
+    prompt: 'כתבו פונקציה `static Node<T>? ReverseBetween<T>(Node<T>? head, int left, int right)` שהופכת רק את המקטע שבין מיקום `left` למיקום `right` (מבוסס 1, `1 <= left <= right <= n`) במקום ובמעבר אחד.'
+    answer: 'נעמדים על הצומת שלפני `left` בעזרת `dummy`, הופכים `right - left + 1` צמתים במקום, ותופרים את שני הקצוות של תת-הרשימה ההפוכה.'
+    solution:
+      - kind: idea
+        text: 'משתמשים ב-`dummy` כדי לא לטפל בנפרד ב-`left == 1`. שומרים `beforeLeft` ואת `subTail = beforeLeft.Next` (שיהפוך לזנב המקטע ההפוך).'
+      - kind: computation
+        text: |
+          ```csharp
+          static Node<T>? ReverseBetween<T>(Node<T>? head, int left, int right)
+          {
+              if (head is null || left >= right) return head;
+              var dummy = new Node<T>(default!, head);
+              var beforeLeft = dummy;
+              for (int i = 1; i < left && beforeLeft.Next is not null; i++)
+                  beforeLeft = beforeLeft.Next;
+
+              var subTail = beforeLeft.Next;
+              Node<T>? prev = null;
+              var curr = subTail;
+              for (int i = 0; i <= right - left && curr is not null; i++)
+              {
+                  var next = curr.Next;
+                  curr.Next = prev;
+                  prev = curr;
+                  curr = next;
+              }
+
+              beforeLeft.Next = prev;
+              if (subTail is not null) subTail.Next = curr;
+              return dummy.Next;
+          }
+          ```
+      - kind: check
+        text: 'עבור `1 -> 2 -> 3 -> 4 -> 5`, `left = 2, right = 4` מתקבל `1 -> 4 -> 3 -> 2 -> 5 -> null`.'
+      - kind: result
+        text: 'מעבר אחד בזמן $O(n)$ ובזיכרון נוסף $O(1)$.'
+
+  - id: W-1.5-08
+    level: exam
+    qualitative: false
+    objectives: [OBJ-1.5-1, OBJ-1.5-3]
+    prompt: 'אתגר משולב: נתונה רשימה $L_0 \to L_1 \to L_2 \to \dots \to L_{n-1} \to L_n$. כתבו פונקציה `static void ReorderList<T>(Node<T>? head)` שמסדרת אותה **במקום** לצורה $L_0 \to L_n \to L_1 \to L_{n-1} \to L_2 \to \dots$ (למשל `1->2->3->4->5` הופך ל-`1->5->2->4->3`) בזמן $O(n)$ ובזיכרון $O(1)$.'
+    answer: 'שילוב 3 טכניקות: (1) מוצאים את האמצע עם `slow`/`fast` ומנתקים את שני החצאים; (2) הופכים את החצי השני ב-`ReverseInPlace`; (3) ממזגים לסירוגין צומת מהחצי הראשון וצומת מהחצי השני.'
+    solution:
+      - kind: idea
+        text: 'כל שלב לוקח $O(n)$ זמן ו-$O(1)$ זיכרון — ולכן גם ההרכבה כולה נשארת $O(n)$ / $O(1)$.'
+      - kind: computation
+        text: |
+          ```csharp
+          static void ReorderList<T>(Node<T>? head)
+          {
+              if (head?.Next is null) return;
+
+              // 1. מציאת האמצע וניתוק לשני חצאים
+              var slow = head;
+              var fast = head;
+              while (fast.Next?.Next is not null)
+              {
+                  slow = slow!.Next;
+                  fast = fast.Next.Next;
+              }
+              var second = ReverseInPlace(slow!.Next);
+              slow.Next = null;
+
+              // 2. שזירה לסירוגין של first ו-second
+              var first = head;
+              while (second is not null)
+              {
+                  var fNext = first!.Next;
+                  var sNext = second.Next;
+                  first.Next = second;
+                  second.Next = fNext;
+                  first = fNext;
+                  second = sNext;
+              }
+          }
+          ```
+      - kind: check
+        text: 'עבור `1->2->3->4->5`: `first = 1->2->3`, `second = 5->4` ← שזירה נותנת `1->5->2->4->3->null`.'
+      - kind: result
+        text: 'זמן $O(n)$ וזיכרון נוסף $O(1)$.'
 challenge: []

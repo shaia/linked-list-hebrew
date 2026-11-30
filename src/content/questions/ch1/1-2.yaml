@@ -152,3 +152,76 @@ questions:
         feedback: 'רשימה דו-כיוונית צורכת יותר זיכרון (שתי הפניות + כותרת אובייקט לכל צומת).'
       - text: 'אין שום הבדל בביצועים כי שניהם $O(n)$.'
         feedback: 'בפועל הפרש המטמון יכול להגיע לפי 5–20 גם כששניהם $O(n)$.'
+
+  - id: Q-1.2-o1-uses-multi
+    type: multi
+    objectives: [OBJ-1.2-1, OBJ-1.2-2]
+    qualitative: true
+    level: basic
+    prompt: 'סמנו את **כל** הפעולות שניתן לממש בזמן $O(1)$ מעל רשימה מקושרת מתאימה (עם `Head` ו-`Tail`, ובמידת הצורך דו-כיוונית):'
+    hints:
+      - 'חשבו אילו פעולות נוגעות רק בקצוות או בצומת שכבר יש אליו הפניה.'
+    choices:
+      - text: '`Stack.Push` ו-`Stack.Pop` בראש הרשימה'
+        correct: true
+        feedback: 'נכון — שינוי `Head` בלבד ($O(1)$).'
+      - text: '`Queue.Enqueue` בזנב ו-`Queue.Dequeue` בראש (עם `Tail`)'
+        correct: true
+        feedback: 'נכון — בזכות שמירת `Head` ו-`Tail` שתי הפעולות הן $O(1)$.'
+      - text: 'הקצאה והחזרה ב-`Free-List` (Object Pool)'
+        correct: true
+        feedback: 'נכון — `Pop` ו-`Push` בראש רשימת הפנויים ב-$O(1)$.'
+      - text: 'חיפוש בינארי (`BinarySearch`) על רשימה ממוינת'
+        correct: false
+        feedback: 'חיפוש בינארי דורש גישה לאינדקס `mid` ב-$O(1)$, מה שאינו קיים ברשימה מקושרת.'
+      - text: 'גישה לאיבר האמצעי לפי אינדקס `list[n / 2]`'
+        correct: false
+        misconception: MC-contiguous
+        feedback: 'גישה לפי אינדקס דורשת מעבר ליניארי $O(n)$.'
+
+  - id: Q-1.2-lru-access-rank
+    type: rank
+    objectives: [OBJ-1.2-2]
+    level: mid
+    prompt: 'ב-`LRU Cache` (המבוסס על `Dictionary` + רשימה דו-כיוונית), התקבלה בקשת `TryGet(key)` עבור מפתח שנמצא **באמצע** הרשימה. סדרו את ארבעת השלבים בסדר הביצוע הנכון:'
+    help: 'סדרו מלמעלה למטה — מהשלב הראשון ועד ההחזרה:'
+    hints:
+      - 'קודם מוצאים את הצומת ב-$O(1)$, אחר כך מנתקים אותו ממקומו לפני שמעבירים לראש.'
+    items:
+      - id: lookup
+        label: 'שליפת ההפניה לצומת `node` מתוך ה-`Dictionary` ב-$O(1)$'
+      - id: detach
+        label: 'ניתוק `node` ממיקומו: חיבור `node.Prev.Next = node.Next` ו-`node.Next.Prev = node.Prev`'
+      - id: prepend
+        label: 'חיבור `node` לראש הרשימה (`Head`) כפריט העדכני ביותר'
+      - id: return-val
+        label: 'החזרת `node.Value` לקורא'
+    order: [lookup, detach, prepend, return-val]
+    correctFeedback: 'מושלם! כל ארבעת השלבים רצים בזמן $O(1)$ בזכות השילוב של `Dictionary` ורשימה דו-כיוונית.'
+    wrongFeedback: 'בדקו: חייבים קודם לאתר את הצומת, לנתק אותו ממיקומו האמצעי, ורק אז לחבר אותו ל-`Head`.'
+
+  - id: Q-1.2-dll-vs-sll-tail-twotier
+    type: twotier
+    objectives: [OBJ-1.2-2, OBJ-1.2-3]
+    qualitative: true
+    level: exam
+    prompt: 'נניח שיש לנו רשימה מקושרת **חד-כיוונית** ששומרת **גם `Head` וגם `Tail`**. מהי סיבוכיות הזמן של מחיקת האיבר האחרון (`RemoveLast`)?'
+    hints:
+      - 'כדי לעדכן את `Tail` שיצביע לצומת שלפניו, מאיפה נשיג את הצומת שלפני `Tail`?'
+    choices:
+      - text: '$O(n)$'
+        correct: true
+        feedback: 'נכון! גם כשיש `Tail`, מחיקת הזנב בחד-כיוונית היא עדיין $O(n)$.'
+      - text: '$O(1)$'
+        feedback: 'בחד-כיוונית `Tail` אינו יודע מי הצומת שלפניו!'
+      - text: '$O(\log n)$'
+        feedback: 'אין קיצור דרך לוגריתמי למציאת הצומת שלפני הזנב.'
+    reasonPrompt: 'מדוע?'
+    reasons:
+      - text: 'כדי להסיר את `Tail` צריך למצוא את הצומת שלפניו ולעדכן `beforeTail.Next = null` ו-`Tail = beforeTail`, ובלי מצביע `Prev` חייבים לסרוק מ-`Head` ($O(n)$).'
+        correct: true
+        feedback: 'בול! זו בדיוק הסיבה ש-`LRU Cache` חייב רשימה **דו-כיוונית** (עם `Prev`) כדי לפנות מה-`Tail` ב-$O(1)$!'
+      - text: 'כי אי אפשר להחזיק `Tail` ברשימה חד-כיוונית.'
+        feedback: 'אפשר בהחלט להחזיק `Tail` (למשל ל-`AddLast` ב-$O(1)$), אבל הוא לא עוזר ל-`RemoveLast`.'
+      - text: 'כי צריך להעתיק את כל הצמתים למערך חדש.'
+        feedback: 'לא מעתיקים צמתים — הסריקה נובעת רק מחוסר ההפניה אחורה (`Prev`).'

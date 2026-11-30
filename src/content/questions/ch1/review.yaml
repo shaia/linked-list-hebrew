@@ -169,3 +169,90 @@ questions:
       - text: 'זה כן ימחק את הצומת.'
         misconception: MC-head-not-updated
         feedback: 'השרשרת בזיכרון נשארת ללא שינוי כלל.'
+
+  - id: Q-1-review-11
+    type: rank
+    objectives: [OBJ-1.1-3, OBJ-1.3-2]
+    level: basic
+    prompt: 'סדרו את הפעולות הבאות על רשימה מקושרת חד-כיוונית **ללא `Tail`** מהמהירה ביותר (למעלה) לאיטית ביותר (למטה):'
+    help: 'מהסיבוכיות הקטנה ביותר (למעלה) לגדולה ביותר (למטה):'
+    hints:
+      - 'זכרו את הסדר האסימפטוטי: $O(1) < O(n) < O(n^2)$.'
+    items:
+      - id: add-first
+        label: '`AddFirst(value)` — הוספה בראש'
+      - id: append-once
+        label: '`Append(value)` יחיד ללא `Tail`'
+      - id: build-with-append
+        label: 'בניית רשימה של $n$ איברים ע״י $n$ קריאות ל-`Append` ללא `Tail`'
+    order: [add-first, append-once, build-with-append]
+    correctFeedback: 'מצוין! $O(1) < O(n) < O(n^2)$.'
+    wrongFeedback: 'השוו: `AddFirst` הוא $O(1)$, `Append` בודד בלי `Tail` הוא $O(n)$, ו-$n$ קריאות כאלה הן $O(n^2)$.'
+
+  - id: Q-1-review-12
+    type: multi
+    objectives: [OBJ-1.2-1, OBJ-1.2-2, OBJ-1.3-2]
+    level: mid
+    prompt: 'ברשימה מקושרת **דו-כיוונית** ששומרת `Head` ו-`Tail`, סמנו את **כל** הפעולות שזמן הריצה שלהן הוא $O(1)$:'
+    hints:
+      - 'בדו-כיוונית יש גם `Prev` וגם `Next`, אבל עדיין אין אינדקסים או חיפוש מהיר לפי ערך.'
+    choices:
+      - text: '`AddFirst(value)` ו-`AddLast(value)`'
+        correct: true
+        feedback: 'נכון — גישה ישירה ל-`Head` ול-`Tail` ($O(1)$).'
+      - text: '`RemoveFirst()` ו-`RemoveLast()`'
+        correct: true
+        feedback: 'נכון — בזכות `Tail.Prev`, גם הסרה מהזנב היא $O(1)$!'
+      - text: 'הסרת צומת `Remove(node)` כשכבר יש הפניה ישירה ל-`node`'
+        correct: true
+        feedback: 'נכון — `node.Prev.Next = node.Next; node.Next.Prev = node.Prev;` ב-$O(1)$.'
+      - text: '`Contains(value)` — בדיקה אם ערך נמצא ברשימה'
+        correct: false
+        feedback: 'חיפוש לפי ערך עדיין דורש סריקה סדרתית ($O(n)$).'
+      - text: 'גישה לאיבר באינדקס `k` (`GetAt(k)`)'
+        correct: false
+        misconception: MC-contiguous
+        feedback: 'אפילו אם מתחילים מהקצה הקרוב יותר, גישה לאינדקס היא עדיין $O(n)$.'
+
+  - id: Q-1-review-13
+    type: numeric
+    objectives: [OBJ-1.4-2, OBJ-1.4-3, OBJ-1.5-1]
+    level: mid
+    prompt: 'מתחילים מרשימה ריקה (`Node<int>? h = null`) ומריצים לפי הסדר: `h = PushFront(h, 10); h = PushFront(h, 20); h = Append(h, 30); h = RemoveFirst(h, 20); h = ReverseInPlace(h);`. מהו הערך (`Value`) של הצומת ש-`h` מצביע עליו בסוף?'
+    answer: 30
+    hints:
+      - 'עקבו אחרי השרשרת אחרי כל שורה: `10` ← `20 -> 10` ← `20 -> 10 -> 30`.'
+      - 'אחרי `RemoveFirst(h, 20)` נשארים `10 -> 30`, ואז `ReverseInPlace` הופך ל-`30 -> 10`!'
+    correctFeedback: 'בול! בסוף הרשימה היא `30 -> 10 -> null`, ולכן `h.Value == 30`.'
+    wrongFeedback: 'בדקו כל פעולה בנפרד — שימו לב ש-`ReverseInPlace` הופך את הרשימה בשלב האחרון!'
+    commonWrong:
+      - value: 10
+        feedback: '`10` היה הראש **לפני** `ReverseInPlace`, אבל אחרי ההיפוך `30` הוא הראש החדש!'
+      - value: 20
+        feedback: '`20` כבר הוסר על ידי `RemoveFirst(h, 20)`.'
+
+  - id: Q-1-review-14
+    type: twotier
+    objectives: [OBJ-1.1-2, OBJ-1.4-2, OBJ-1.5-2]
+    qualitative: true
+    level: exam
+    prompt: 'נתונות שתי רשימות מקושרות **ממוינות** באורכים $m$ ו-$n$. ממזגים אותן לרשימה ממוינת אחת במקום (בלי להקצות צמתים חדשים לנתונים, רק בעזרת צומת `dummy` ושינוי `Next`). מהי סיבוכיות הזמן ומהי סיבוכיות הזיכרון הנוסף?'
+    hints:
+      - 'בכל איטרציה בוחרים את הצומת הקטן מבין שני הראשים ומקדמים אותו צעד אחד.'
+    choices:
+      - text: 'זמן $O(m + n)$, זיכרון נוסף $O(1)$.'
+        correct: true
+        feedback: 'נכון מאוד! עוברים על כל צומת לכל היותר פעם אחת בלי להקצות עותקים.'
+      - text: 'זמן $O(m \cdot n)$, זיכרון נוסף $O(1)$.'
+        feedback: 'מכיוון ששתי הרשימות כבר ממוינות, אין צורך בלולאה מקוננת.'
+      - text: 'זמן $O(m + n)$, זיכרון נוסף $O(m + n)$.'
+        feedback: 'מכיוון שממחזרים את הצמתים הקיימים ומשנים רק `Next`, זיכרון העזר הוא $O(1)$!'
+    reasonPrompt: 'מדוע זיכרון העזר הוא $O(1)$?'
+    reasons:
+      - text: 'מחזיקים מספר קבוע של הפניות (`dummy`, `tail`, `a`, `b`) ו"תופרים" מחדש את שדות ה-`Next` של הצמתים הקיימים ב-Heap בלי להקצות צמתים חדשים.'
+        correct: true
+        feedback: 'נימוק מדויק! זה יתרון מובהק של מיזוג רשימות מקושרות (למשל ב-Merge Sort) לעומת מערכים.'
+      - text: 'כי שתי הרשימות באותו אורך.'
+        feedback: '$m$ ו-$n$ יכולים להיות שונים לחלוטין.'
+      - text: 'כי `dummy` מוחק את הצמתים בזמן המיזוג.'
+        feedback: 'אף צומת לא נמחק — הצמתים פשוט מחוברים מחדש בסדר ממוין.'

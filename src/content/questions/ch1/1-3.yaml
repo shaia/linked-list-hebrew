@@ -206,3 +206,42 @@ questions:
         feedback: 'ברשימה מקושרת לא מעתיקים איברים — העלות נובעת מהסריקה עד הסוף.'
       - text: 'כי ב-C# כל הקצאה של `new Node<T>` לוקחת $O(n)$.'
         feedback: 'הקצאת צומת בודד היא $O(1)$.'
+
+  - id: Q-1.3-fields-numeric
+    type: numeric
+    objectives: [OBJ-1.3-1, OBJ-1.3-2]
+    level: basic
+    prompt: 'כמה שדות פנימיים מינימליים (`_head`, `_tail`, `_count` וכו׳) צריכה להחזיק מחלקת `SinglyLinkedList<T>` כדי שכל ארבע הפעולות `AddFirst`, `AddLast`, `RemoveFirst` ו-`Count` ירוצו בזמן $O(1)$?'
+    answer: 3
+    hints:
+      - 'איזה מצביע צריך לראש? איזה לסוף? ומה צריך כדי לא לספור את כל הצמתים בכל קריאה ל-`Count`?'
+    correctFeedback: 'בדיוק 3 שדות: `_head`, `_tail` ו-`_count`!'
+    wrongFeedback: 'חשבו: מצביע לראש (`_head`), מצביע לזנב (`_tail`), ומונה איברים (`_count`).'
+    commonWrong:
+      - value: 1
+        misconception: MC-addlast-always-o1
+        feedback: 'עם `_head` בלבד, גם `AddLast` וגם `Count` הופכים ל-$O(n)$!'
+      - value: 2
+        feedback: 'שני מצביעים (`_head`, `_tail`) נותנים `AddLast` ב-$O(1)$, אבל בלי `_count` ספירת האיברים עדיין $O(n)$.'
+
+  - id: Q-1.3-remove-last-node-rank
+    type: rank
+    objectives: [OBJ-1.3-2, OBJ-1.3-3]
+    level: exam
+    prompt: 'סדרו את ארבעת השלבים של `TryRemoveFirst(out T value)` במחלקה השומרת `_head`, `_tail` ו-`_count`, כך שלא ייווצר באג של `_tail` "רפאים" כשהרשימה מתרוקנת:'
+    help: 'סדרו מלמעלה למטה לפי סדר הריצה:'
+    hints:
+      - 'קודם מגנים מפני רשימה ריקה, אחר כך שומרים את הערך לפני שמקדמים את `_head`.'
+      - 'רק אחרי קידום `_head = _head.Next` יודעים אם הרשימה התרוקנה וצריך לאפס `_tail = null`.'
+    items:
+      - id: guard
+        label: '`if (_head is null) { value = default!; return false; }`'
+      - id: read
+        label: '`value = _head.Value;`'
+      - id: advance
+        label: '`_head = _head.Next;`'
+      - id: sync-tail
+        label: '`if (_head is null) _tail = null; _count--; return true;`'
+    order: [guard, read, advance, sync-tail]
+    correctFeedback: 'מדויק! שמירה על סדר הפעולות מונעת גם `NullReferenceException` וגם באג של `_tail` שמצביע לצומת שכבר הוסר.'
+    wrongFeedback: 'שימו לב: צריך לבדוק `_head is null` לפני הקריאה ל-`_head.Value`, ולקרוא את הערך לפני שמקדמים את `_head`.'

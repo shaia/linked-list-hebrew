@@ -173,3 +173,71 @@ questions:
     order: [alloc, link-next, link-cur]
     correctFeedback: 'מצוין! קודם שומרים את המשך השרשרת ב-`n.Next`, ורק אחר כך מפנים את `cur.Next` אל `n`.'
     wrongFeedback: 'בדקו שלא דרסתם את `cur.Next` לפני שחיברתם את `n.Next` להמשך הרשימה (אחרת `n.Next = cur.Next` ייצור מעגל עצמי!).'
+
+  - id: Q-1.4-append-hops-numeric
+    type: numeric
+    objectives: [OBJ-1.4-2]
+    level: basic
+    prompt: 'נתונה הרשימה `10 -> 20 -> 30 -> 40 -> null`. קוראים ל-`Append(head, 50)` (ללא `tail`). כמה פעמים תתבצע הפקודה `cur = cur.Next` בתוך `while (cur.Next is not null)` לפני שמחברים `cur.Next = newNode`?'
+    answer: 3
+    hints:
+      - '`cur` מתחיל ב-`10` (אינדקס 0) ונעצר כשהוא עומד על הצומת האחרון `40` (אינדקס 3), שבו `cur.Next == null`.'
+    correctFeedback: 'נכון מאוד! `cur` מתקדם `10 -> 20` (1), `20 -> 30` (2), `30 -> 40` (3), ושם `40.Next == null` אז הלולאה עוצרת — תמיד $n - 1$ קפיצות עבור רשימה באורך $n \ge 1$.'
+    wrongFeedback: 'עקבו אחרי `cur` מ-`10`: הלולאה עוצרת על `40` (כי `40.Next == null`), לא על `null`.'
+    commonWrong:
+      - value: 4
+        feedback: '4 קפיצות היו מעבירות את `cur` אל `null`! תנאי הלולאה הוא `cur.Next is not null`, ולכן עוצרים על `40` אחרי 3 קפיצות.'
+      - value: 1
+        misconception: MC-addlast-always-o1
+        feedback: 'קפיצה אחת אפשרית רק כשיש מצביע `tail`; כאן אין `tail`.'
+
+  - id: Q-1.4-edge-cases-multi
+    type: multi
+    objectives: [OBJ-1.4-3]
+    qualitative: true
+    level: mid
+    prompt: 'אילו ממקרי הקצה הבאים חייבים לעבוד נכון בלי לקרוס בפונקציה `RemoveFirst<T>(Node<T>? head, T value)`?'
+    hints:
+      - 'בדקו כל תרחיש שיכול לקרות על רשימה כללית ב-C# עם טיפוס גנרי `T`.'
+    choices:
+      - text: 'רשימה ריקה (`head == null`)'
+        correct: true
+        feedback: 'חובה — מחזירים `null` מיד לפני גישה ל-`head.Value`.'
+      - text: 'הערך למחיקה נמצא בראש הרשימה (`head`)'
+        correct: true
+        feedback: 'חובה — מחזירים `head.Next` כראש החדש.'
+      - text: 'הערך למחיקה נמצא בזנב הרשימה (`cur.Next == null`)'
+        correct: true
+        feedback: 'חובה — `prev.Next = cur.Next` מציב `null` ב-`prev.Next`.'
+      - text: 'הערך כלל לא קיים ברשימה'
+        correct: true
+        feedback: 'חובה — הלולאה מסתיימת ומחזירה `head` ללא שינוי.'
+      - text: 'הרשימה חייבת להכיל לפחות 2 צמתים אחרת זורקים חריגה'
+        correct: false
+        feedback: 'ממש לא — רשימה של צומת יחיד או ריקה היא קלט חוקי לחלוטין.'
+
+  - id: Q-1.4-removeall-advance-twotier
+    type: twotier
+    objectives: [OBJ-1.4-3]
+    qualitative: true
+    level: exam
+    prompt: 'בפונקציה `RemoveAll<T>(head, value)` (שמוחקת את **כל** המופעים בעזרת צומת `dummy` ומצביע `prev`), כאשר `prev.Next.Value` שווה ל-`value` ומבצעים `prev.Next = prev.Next.Next;` — האם צריך מיד גם לקדם `prev = prev.Next;` באותה איטרציה?'
+    hints:
+      - 'בדקו מה קורה על הרשימה `5 -> 5 -> 2 -> null` עם `value = 5` אם מקדמים את `prev` אחרי מחיקה!'
+    choices:
+      - text: 'לא! מקדמים `prev = prev.Next` רק בענף `else` (כאשר **לא** מחקנו).'
+        correct: true
+        feedback: 'נכון מאוד! זה אחד הטריקים החשובים ביותר במחיקת רצפים מרשימה מקושרת.'
+      - text: 'כן, תמיד מקדמים `prev = prev.Next` בסוף כל איטרציה.'
+        feedback: 'קידום אחרי מחיקה גורם לדילוג על צומת עוקב שגם הוא שווה ל-`value`!'
+      - text: 'צריך לקדם `prev` פעמיים.'
+        feedback: 'זה ידלג על עוד יותר צמתים ואף עלול לזרוק `NullReferenceException`.'
+    reasonPrompt: 'מדוע?'
+    reasons:
+      - text: 'אחרי `prev.Next = prev.Next.Next`, ה-`prev.Next` החדש הוא צומת שעוד לא נבדק; קידום `prev` ידלג עליו ויפספס מופעים צמודים כמו `5 -> 5`.'
+        correct: true
+        feedback: 'נימוק מושלם! השארת `prev` במקומו מאפשרת לאיטרציה הבאה לבדוק את הצומת החדש שהגיע ל-`prev.Next`.'
+      - text: 'כי ב-C# אסור לשנות את `prev` בתוך `if`.'
+        feedback: 'מותר תחבירית — הבעיה היא לוגית בלבד.'
+      - text: 'כי אחרת הלולאה תהיה אינסופית.'
+        feedback: 'להפך: בכל איטרציה או שאורך השרשרת מתקצר ב-1 או ש-`prev` מתקדם ב-1, ולכן הלולאה תמיד עוצרת ב-$O(n)$.'
