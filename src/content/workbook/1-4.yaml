@@ -108,7 +108,21 @@ practice:
       - kind: idea
         text: 'מכיוון שהרשימה ממוינת, כל הכפילויות צמודות זו לזו. שוב חשוב לא לקדם את `cur` כשמדלגים, למקרה שיש 3 כפילויות ברצף!'
       - kind: computation
-        text: '`var cur = head; while (cur is not null && cur.Next is not null) { if (cur.Value == cur.Next.Value) cur.Next = cur.Next.Next; else cur = cur.Next; } return head;`'
+        text: |
+          ```csharp
+          static Node<int>? RemoveDuplicatesSorted(Node<int>? head)
+          {
+              var cur = head;
+              while (cur is not null && cur.Next is not null)
+              {
+                  if (cur.Value == cur.Next.Value)
+                      cur.Next = cur.Next.Next;
+                  else
+                      cur = cur.Next;
+              }
+              return head;
+          }
+          ```
       - kind: result
         text: 'זמן $O(n)$ וזיכרון נוסף $O(1)$.'
 
@@ -120,9 +134,59 @@ practice:
     answer: 'יוצרים צומת `dummy` ומצביע `tail = dummy`; בכל צעד מחברים את הקטן מבין `a` ו-`b` אל `tail.Next`, ובסוף תופרים את השארית הלא-ריקה.'
     solution:
       - kind: computation
-        text: '`var dummy = new Node<int>(0); var tail = dummy; while (a is not null && b is not null) { if (a.Value <= b.Value) { tail.Next = a; a = a.Next; } else { tail.Next = b; b = b.Next; } tail = tail.Next; } tail.Next = a ?? b; return dummy.Next;`'
+        text: |
+          ```csharp
+          static Node<int>? MergeSorted(Node<int>? a, Node<int>? b)
+          {
+              var dummy = new Node<int>(0);
+              var tail = dummy;
+              while (a is not null && b is not null)
+              {
+                  if (a.Value <= b.Value) { tail.Next = a; a = a.Next; }
+                  else { tail.Next = b; b = b.Next; }
+                  tail = tail.Next;
+              }
+              tail.Next = a ?? b;
+              return dummy.Next;
+          }
+          ```
       - kind: check
         text: 'עובד גם כשאחת הרשימות או שתיהן `null`.'
       - kind: result
         text: 'זמן $O(n + m)$, זיכרון נוסף $O(1)$.'
+
+  - id: W-1.4-07
+    level: exam
+    qualitative: false
+    objectives: [OBJ-1.4-2, OBJ-1.4-3]
+    prompt: 'אתגר: כתבו פונקציה `static Node<int>? Partition(Node<int>? head, int x)` שמסדרת מחדש את הצמתים כך שכל הצמתים הקטנים מ-`x` יופיעו לפני כל הצמתים שגדולים או שווים ל-`x`, תוך **שמירה על הסדר היחסי** המקורי בתוך כל חלק (בזמן $O(n)$ ובזיכרון $O(1)$).'
+    answer: 'מנהלים שתי רשימות עזר עם צומתי דמה `lessDummy` ו-`geDummy`, מפצלים כל צומת לזנב המתאים, מאפסים `geTail.Next = null` (קריטי נגד מעגלים!) ומחברים `lessTail.Next = geDummy.Next`.'
+    solution:
+      - kind: idea
+        text: 'במקום להזיז צמתים בתוך רשימה אחת, מפצלים לשתי שרשראות ומחברים בסוף.'
+      - kind: computation
+        text: |
+          ```csharp
+          static Node<int>? Partition(Node<int>? head, int x)
+          {
+              var lessDummy = new Node<int>(0);
+              var geDummy = new Node<int>(0);
+              var less = lessDummy;
+              var ge = geDummy;
+
+              for (var cur = head; cur is not null; cur = cur.Next)
+              {
+                  if (cur.Value < x) { less.Next = cur; less = cur; }
+                  else { ge.Next = cur; ge = cur; }
+              }
+
+              ge.Next = null;              // מונע מעגל אם האיבר האחרון עבר ל-less!
+              less.Next = geDummy.Next;
+              return lessDummy.Next;
+          }
+          ```
+      - kind: check
+        text: 'עבור `1 -> 4 -> 3 -> 2 -> 5 -> 2` עם `x = 3` מתקבל `1 -> 2 -> 2 -> 4 -> 3 -> 5 -> null`. בלי `ge.Next = null` הצומת `5` היה מצביע אל `2` ויוצר מעגל!'
+      - kind: result
+        text: 'זמן $O(n)$, זיכרון נוסף $O(1)$, יציב (שומר סדר יחסי).'
 challenge: []

@@ -172,3 +172,62 @@ questions:
     order: [save, flip, adv-prev, adv-curr]
     correctFeedback: 'מושלם! שמירה → היפוך → קידום `prev` → קידום `curr`. נסו גם להדליק את "הדמיית באג" באיור 1.5א כדי לראות מה קורה כשמחליפים שורות 1 ו-2.'
     wrongFeedback: 'בדקו שתי תלויות: חייבים לשמור `next` לפני `curr.Next = prev`, וחייבים לעדכן `prev = curr` לפני `curr = next`.'
+
+  - id: Q-1.5-reverse-iters-numeric
+    type: numeric
+    objectives: [OBJ-1.5-1, OBJ-1.5-2]
+    level: basic
+    prompt: 'כמה איטרציות בדיוק מבצעת לולאת `while (curr is not null)` של `ReverseInPlace` על רשימה באורך `6` צמתים?'
+    answer: 6
+    hints:
+      - 'בכל איטרציה הופכים את ההפניה `Next` של צומת אחד בדיוק ומקדמים את `curr` צעד אחד.'
+    correctFeedback: 'בדיוק 6 איטרציות — איטרציה אחת לכל צומת, ולכן זמן הריצה הוא $O(n)$.'
+    wrongFeedback: 'ספרו כמה צמתים יש להפוך (כל איטרציה מטפלת בצומת אחד).'
+    commonWrong:
+      - value: 5
+        feedback: 'גם ההפניה של הצומת האחרון מתהפכת (לצומת שלפניו), לכן רצים על כל 6 הצמתים.'
+      - value: 3
+        feedback: '3 איטרציות היו הופכות רק חצי מהרשימה.'
+
+  - id: Q-1.5-floyd-meet-numeric
+    type: numeric
+    objectives: [OBJ-1.5-3]
+    level: mid
+    prompt: 'נתונה רשימה של 5 צמתים `1 -> 2 -> 3 -> 4 -> 5` עם מעגל שמחזיר את `5` אל `2` (`5 -> 2`). מתחילים עם `slow = 1` ו-`fast = 1` (צעד 0). לאחר כמה צעדים של הלולאה (`slow` זז $+1$, `fast` זז $+2$) ייפגשו `slow` ו-`fast` לראשונה?'
+    answer: 4
+    hints:
+      - 'עקבו צעד-צעד: צעד 1: `slow=2, fast=3`; צעד 2: `slow=3, fast=5`.'
+      - 'בצעד 3, מ-`5` שני צעדים קדימה עוברים `5 -> 2 -> 3`! המשיכו לצעד 4.'
+    correctFeedback: 'מדויק! צעד 1: `(2,3)`, צעד 2: `(3,5)`, צעד 3: `(4,3)`, צעד 4: `(5,5)` — פגישה בצומת `5`! תוכלו לבדוק זאת חי בלשונית Floyd באיור 1.5א.'
+    wrongFeedback: 'רשמו זוגות `(slow, fast)` אחרי כל צעד: זכרו שאחרי `5` מגיע `2`!'
+    commonWrong:
+      - value: 3
+        feedback: 'בצעד 3 יש `slow = 4` ו-`fast = 3` (כי `5 -> 2 -> 3`). עוד צעד אחד!'
+      - value: 5
+        feedback: 'בדקו צעד אחד מוקדם יותר — בצעד 4 שניהם כבר על `5`.'
+
+  - id: Q-1.5-recursive-vs-iter-twotier
+    type: twotier
+    objectives: [OBJ-1.5-2]
+    qualitative: true
+    level: exam
+    prompt: 'מה יקרה ב-C# אם נריץ **היפוך רקורסיבי** (`ReverseRecursive`) על רשימה מקושרת באורך $n = 500{,}000$ צמתים?'
+    hints:
+      - 'כמה קריאות פתוחות בו-זמנית יש על מחסנית הקריאות (Call Stack) עד שמגיעים לצומת האחרון?'
+    choices:
+      - text: 'התוכנית תקרוס עם `StackOverflowException`.'
+        correct: true
+        feedback: 'נכון! מחסנית הקריאות ב-.NET (~1MB) אינה יכולה להחזיק חצי מיליון פריימים.'
+      - text: 'התוכנית תרוץ מהר יותר מהגרסה האיטרטיבית.'
+        feedback: 'הרקורסיה דווקא איטית יותר ותקרוס ממגבלת גודל המחסנית.'
+      - text: 'הגרסה הרקורסיבית צורכת $O(1)$ זיכרון כמו האיטרטיבית.'
+        feedback: 'רקורסיה שאינה tail-call צורכת $O(n)$ זיכרון על ה-Call Stack.'
+    reasonPrompt: 'מה ההסבר המדויק?'
+    reasons:
+      - text: 'הרקורסיה פותחת $n$ stack frames מקוננים לפני ההחזרה ($O(n)$ זיכרון מחסנית), בעוד ש-`ReverseInPlace` האיטרטיבי משתמש ב-3 משתנים בלבד ($O(1)$ זיכרון).'
+        correct: true
+        feedback: 'הסבר חד ומדויק! לכן במבנים ליניאריים עמוקים ב-C# מעדיפים תמיד אלגוריתם איטרטיבי.'
+      - text: 'כי C# אינה תומכת ברקורסיה על מחלקות גנריות.'
+        feedback: 'C# תומכת ברקורסיה על גנריים — המגבלה היא עומק ה-Call Stack.'
+      - text: 'כי ה-Heap מוגבל ל-100,000 צמתים.'
+        feedback: 'ה-Heap מחזיק בקלות מיליוני צמתים; הצוואר הוא ה-Call Stack (כ-1MB).'

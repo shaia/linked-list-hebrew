@@ -98,3 +98,88 @@ questions:
             weight: 1
           - text: 'טיפול במקרי קצה (רשימה ריקה / צומת יחיד) וניתוח סיבוכיות $O(n)$ זמן ו-$O(1)$ זיכרון.'
             weight: 1
+
+  - id: Q-1-exam-3
+    type: exam
+    title: ניתוק בדו-כיוונית, מעגלים ומיזוג שתי רשימות ממוינות
+    prompt: 'שאלה משולבת הבודקת שליטה בשינוי הפניות בדו-כיוונית, מעקב אחרי אלגוריתם פלויד, ומיזוג שתי רשימות ממוינות במקום ב-C#.'
+    parts:
+      - label: א
+        points: 6
+        type: rank
+        objectives: [OBJ-1.2-2, OBJ-1.3-2]
+        prompt: 'סדרו את שלבי הניתוק הבטוח של צומת `node` מרשימה דו-כיוונית ששומרת `_head` ו-`_tail` (כולל מקרי קצה של ראש/זנב):'
+        help: 'סדרו לפי סדר הביצוע הנכון:'
+        items:
+          - id: prev-side
+            label: 'עדכון צד שמאל: `if (node.Prev is not null) node.Prev.Next = node.Next; else _head = node.Next;`'
+          - id: next-side
+            label: 'עדכון צד ימין: `if (node.Next is not null) node.Next.Prev = node.Prev; else _tail = node.Prev;`'
+          - id: clear-ptrs
+            label: 'ניקוי הפניות הצומת המנותק: `node.Prev = null; node.Next = null;`'
+        order: [prev-side, next-side, clear-ptrs]
+        correctFeedback: 'מדויק! חייבים לעדכן את השכנים (או את `_head`/`_tail`) **לפני** שמאפסים את `node.Prev` ו-`node.Next`.'
+        wrongFeedback: 'שימו לב: איפוס `node.Prev = null; node.Next = null;` חייב להיות אחרון, אחרת נאבד את ההפניות לשכנים!'
+
+      - label: ב
+        points: 6
+        type: numeric
+        objectives: [OBJ-1.5-3]
+        prompt: 'נתונה רשימה של 5 צמתים `1 -> 2 -> 3 -> 4 -> 5` עם מעגל `5 -> 2`. מתחילים עם `slow = 1, fast = 1` (צעד 0). לאחר כמה צעדים ייפגשו `slow` ו-`fast` לראשונה?'
+        answer: 4
+        correctFeedback: 'נכון! צעד 1: `(2,3)`, צעד 2: `(3,5)`, צעד 3: `(4,3)`, צעד 4: `(5,5)`.'
+        wrongFeedback: 'עקבו אחרי הזוג `(slow, fast)` בכל צעד, וזכרו שאחרי `5` מגיע `2`.'
+        commonWrong:
+          - value: 3
+            feedback: 'בצעד 3 `slow = 4` ו-`fast = 3` — המפגש קורה בצעד הבא.'
+
+      - label: ג
+        points: 13
+        type: open
+        objectives: [OBJ-1.4-2, OBJ-1.5-2]
+        prompt: 'כתבו פונקציה גנרית ב-C# בשם `static Node<T>? MergeSorted<T>(Node<T>? a, Node<T>? b) where T : IComparable<T>` הממזגת שתי רשימות ממוינות בסדר עולה לרשימה ממוינת אחת **במקום** (בלי להקצות צמתים חדשים לאיברים), בזמן $O(m+n)$ ובזיכרון נוסף $O(1)$.'
+        solution:
+          - kind: given
+            text: 'שתי רשימות חד-כיווניות ממוינות `a` (באורך $m$) ו-`b` (באורך $n$).'
+          - kind: idea
+            text: 'משתמשים בצומת דמה `dummy` ובמצביע `tail = dummy`. בכל צעד מחברים ל-`tail.Next` את הצומת הקטן מבין `a` ו-`b`, ומקדמים את שניהם. בסיום מחברים ב-$O(1)$ את השארית הלא-ריקה.'
+          - kind: computation
+            text: |
+              ```csharp
+              static Node<T>? MergeSorted<T>(Node<T>? a, Node<T>? b) where T : IComparable<T>
+              {
+                  var dummy = new Node<T>(default!);
+                  var tail = dummy;
+
+                  while (a is not null && b is not null)
+                  {
+                      if (a.Value.CompareTo(b.Value) <= 0)
+                      {
+                          tail.Next = a;
+                          a = a.Next;
+                      }
+                      else
+                      {
+                          tail.Next = b;
+                          b = b.Next;
+                      }
+                      tail = tail.Next;
+                  }
+
+                  tail.Next = a ?? b;
+                  return dummy.Next;
+              }
+              ```
+          - kind: check
+            text: 'מקרי קצה: אם `a == null`, הלולאה לא רצה ו-`tail.Next = b` מחזיר את `b` ב-$O(1)$. עבור `1->4` ו-`2->3->5` מתקבל `1->2->3->4->5->null`.'
+          - kind: result
+            text: 'זמן ריצה $O(m + n)$ וזיכרון נוסף $O(1)$ (צומת `dummy` אחד ומצביעים מקומיים בלבד).'
+        rubric:
+          - text: 'שימוש נכון ב-`dummy` ובמצביע `tail` ללא הקצאת צמתים חדשים לאיברים.'
+            weight: 2
+          - text: 'לולאת `while (a is not null && b is not null)` שמשווה עם `CompareTo`, תופרת `tail.Next` ומקדמת את המצביעים.'
+            weight: 2
+          - text: 'חיבור השארית בסיום (`tail.Next = a ?? b`) והחזרת `dummy.Next`.'
+            weight: 1
+          - text: 'טיפול תקין ברשימה ריקה וניתוח סיבוכיות $O(m+n)$ זמן ו-$O(1)$ זיכרון.'
+            weight: 1
